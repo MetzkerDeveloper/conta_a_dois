@@ -1,4 +1,5 @@
 /* Service worker: public assets only. No financial pages, RSC, API or mutations. */
+// Version must change when the worker or precached public assets change.
 const CACHE = 'contas-a-dois-pwa-v1';
 const PUBLIC = ['/pwa/offline.html','/pwa/icon-192.png','/pwa/icon-512.png','/pwa/maskable-512.png','/pwa/apple-touch-icon.png'];
 self.addEventListener('install', event => {
@@ -20,7 +21,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(async () => (await caches.match('/pwa/offline.html',{cacheName:CACHE})) || Response.error()));
+    event.respondWith(fetch(req, {cache:'no-store'}).catch(async () => (await caches.match('/pwa/offline.html',{cacheName:CACHE})) || Response.error()));
     return;
   }
   // Deliberately exclude RSC requests, query strings and every private route.

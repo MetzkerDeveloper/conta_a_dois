@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Download, RefreshCw, WifiOff } from 'lucide-react';
+import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{outcome: 'accepted' | 'dismissed'}> };
@@ -85,7 +86,7 @@ export function PwaProvider({children}:{children:React.ReactNode}) {
     if(hasActiveEditor()){setUpdateError('Salve ou descarte as alterações antes de atualizar.');return;}
     if(!window.confirm('Atualizar agora? A página será recarregada. Dados fictícios e alterações ainda não salvas serão perdidos.'))return;
     approved.current=true;setUpdating(true);setUpdateError('');
-    waiting.postMessage({type:'SKIP_WAITING'});
+    try { waiting.postMessage({type:'SKIP_WAITING'}); } catch { approved.current=false;setUpdating(false);setUpdateError('Não foi possível atualizar. Tente novamente.'); }
   }
   return <PwaContext.Provider value={{installed,canPrompt,openInstall:()=>setInstallOpen(true)}}>
     {children}
@@ -93,13 +94,13 @@ export function PwaProvider({children}:{children:React.ReactNode}) {
       {offline&&<p role="status" className="flex items-start gap-2 text-sm"><WifiOff size={18} className="shrink-0" aria-hidden="true"/>Sem conexão. Conecte-se para consultar ou salvar dados.</p>}
       {waiting&&!offline&&<><p role="status" className="text-sm font-semibold">Nova versão disponível</p><Button variant="primary" disabled={updating} onClick={update}><RefreshCw size={16} aria-hidden="true"/>{updating?'Atualizando…':'Atualizar aplicativo'}</Button>{updateError&&<p role="alert" className="text-xs text-danger">{updateError}</p>}</>}
     </aside>}
-    <dialog ref={dialog} aria-labelledby="pwa-install-title" onClose={()=>setInstallOpen(false)} className="m-auto w-[min(440px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl border border-border bg-surface p-5 text-foreground shadow-xl backdrop:bg-black/50">
+    <Dialog ref={dialog} aria-labelledby="pwa-install-title" onClose={()=>setInstallOpen(false)} className="m-auto w-[min(440px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl border border-border bg-surface p-5 text-foreground shadow-xl backdrop:bg-black/50">
       <h2 id="pwa-install-title" className="mb-3 text-lg font-semibold">Instalar aplicativo</h2>
       {installed?<p>O aplicativo já está instalado neste dispositivo.</p>:<div className="grid gap-3 text-sm">
         <p>Acesse o Contas a Dois pela tela inicial, como um aplicativo. É necessária uma conexão para usar suas finanças.</p>
         {canPrompt?<Button variant="primary" onClick={()=>void install()}><Download size={18} aria-hidden="true"/>Instalar agora</Button>:ios?<><p className="font-semibold">No iPhone ou iPad</p><p>Abra este endereço no Safari, toque em Compartilhar, escolha Adicionar à Tela de Início e confirme. Se aparecer a opção Abrir como App da Web, mantenha-a ativada.</p></>:<><p className="font-semibold">No Android ou computador</p><p>Abra o menu do navegador e procure Instalar aplicativo ou Adicionar à tela inicial. Se a opção não aparecer, use um navegador compatível e acesse por HTTPS.</p></>}
       </div>}
       <Button className="mt-4 w-full" onClick={()=>dialog.current?.close()}>Fechar</Button>
-    </dialog>
+    </Dialog>
   </PwaContext.Provider>;
 }
