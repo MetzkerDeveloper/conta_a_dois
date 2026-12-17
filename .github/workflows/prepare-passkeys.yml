@@ -26,7 +26,11 @@ jobs:
           npm view "better-auth@$VERSION" version dependencies --json
           npm view "@better-auth/drizzle-adapter@$VERSION" version peerDependencies --json
           npm view "@better-auth/passkey@$VERSION" version peerDependencies --json
-          npm install --save-exact "better-auth@$VERSION" "@better-auth/drizzle-adapter@$VERSION" "@better-auth/passkey@$VERSION"
+          # Resolve the shared peers together, without changing unrelated dependencies.
+          npm pkg set "dependencies.better-auth=$VERSION" "dependencies.@better-auth/drizzle-adapter=$VERSION" "dependencies.@better-auth/passkey=$VERSION" "dependencies.@better-auth/core=$VERSION" "dependencies.better-call=1.4.6" "dependencies.@better-auth/utils=0.5.2" "dependencies.@better-fetch/fetch=1.3.3"
+          rm -rf node_modules
+          npm install --package-lock-only --ignore-scripts
+          npm ci
           npm ls better-auth @better-auth/core @better-auth/drizzle-adapter @better-auth/passkey better-call
           npm audit --json > /tmp/passkeys-audit.json || true
           node -e 'const a=require("/tmp/passkeys-audit.json"); for(const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name,v.severity,JSON.stringify(v.fixAvailable));'
