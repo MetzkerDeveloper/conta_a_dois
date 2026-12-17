@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, lt, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '@/db';
 import {
@@ -88,17 +88,19 @@ export async function getFinancialHistory(
             lte(incomes.month, end),
           ),
         );
-      // Uma consulta para todas as vigências; nunca projeta a renda atual para antes de sua vigência.
-      const defaults = await tx
+      // One baseline per member plus changes inside the requested window.
+      // Avoid loading every historical income revision when viewing six months.
+      const baseline = await tx
+        .selectDistinctOn([incomeDefaults.userId])
+        .from(incomeDefaults)
+        .where(and(eq(incomeDefaults.householdId, household.id), lt(incomeDefaults.effectiveMonth, start)))
+        .orderBy(asc(incomeDefaults.userId), desc(incomeDefaults.effectiveMonth));
+      const changes = await tx
         .select()
         .from(incomeDefaults)
-        .where(
-          and(
-            eq(incomeDefaults.householdId, household.id),
-            lte(incomeDefaults.effectiveMonth, end),
-          ),
-        )
+        .where(and(eq(incomeDefaults.householdId, household.id), gte(incomeDefaults.effectiveMonth, start), lte(incomeDefaults.effectiveMonth, end)))
         .orderBy(asc(incomeDefaults.effectiveMonth));
+      const defaults = [...baseline, ...changes];
       const totals = await tx
         .select({
           month: expenses.month,

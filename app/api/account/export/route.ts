@@ -18,7 +18,8 @@ import { requireUser } from '@/features/household/queries';
 export async function GET() {
   const actor = await requireUser('/perfil');
   const db = getDb();
-  const [profile] = await db
+  const payload = await db.transaction(async (tx) => {
+  const [profile] = await tx
     .select({
       id: users.id,
       name: users.name,
@@ -30,7 +31,7 @@ export async function GET() {
     .from(users)
     .where(eq(users.id, actor.id))
     .limit(1);
-  const [membership] = await db
+  const [membership] = await tx
     .select({ householdId: householdMembers.householdId })
     .from(householdMembers)
     .where(eq(householdMembers.userId, actor.id))
@@ -51,37 +52,37 @@ export async function GET() {
           closingRows,
           settlementRows,
         ] = await Promise.all([
-          db.select().from(households).where(eq(households.id, householdId)),
-          db
+          tx.select().from(households).where(eq(households.id, householdId)),
+          tx
             .select()
             .from(householdMembers)
             .where(eq(householdMembers.householdId, householdId)),
-          db.select().from(incomes).where(eq(incomes.householdId, householdId)),
-          db
+          tx.select().from(incomes).where(eq(incomes.householdId, householdId)),
+          tx
             .select()
             .from(incomeDefaults)
             .where(eq(incomeDefaults.householdId, householdId)),
-          db
+          tx
             .select()
             .from(expenses)
             .where(eq(expenses.householdId, householdId)),
-          db
+          tx
             .select()
             .from(categories)
             .where(eq(categories.householdId, householdId)),
-          db
+          tx
             .select()
             .from(recurringExpenses)
             .where(eq(recurringExpenses.householdId, householdId)),
-          db
+          tx
             .select()
             .from(recurringOccurrences)
             .where(eq(recurringOccurrences.householdId, householdId)),
-          db
+          tx
             .select()
             .from(financialMonths)
             .where(eq(financialMonths.householdId, householdId)),
-          db
+          tx
             .select()
             .from(settlements)
             .where(eq(settlements.householdId, householdId)),
@@ -101,7 +102,7 @@ export async function GET() {
       })()
     : null;
 
-  const payload = {
+  return {
     format: 'contas-a-dois-export-v1',
     exportedAt: new Date().toISOString(),
     notice:
@@ -109,6 +110,7 @@ export async function GET() {
     account: profile ?? null,
     household: shared,
   };
+  }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
   const body = JSON.stringify(payload, null, 2);
   return new Response(body, {
     headers: {

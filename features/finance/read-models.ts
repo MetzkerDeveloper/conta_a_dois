@@ -39,7 +39,7 @@ export const EXPENSE_PAGE_SIZE = 25;
 export const expenseListSchema = z.object({
   category: z.uuid().or(z.literal('')).catch(''),
   status: z.enum(['', 'paid', 'pending', 'overdue']).catch(''),
-  payer: z.uuid().or(z.literal('')).catch(''),
+  payer: z.string().trim().max(128).catch(''),
   sort: z.enum(expenseSorts).catch('due'),
   search: z.string().trim().max(120).catch(''),
   page: z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER).catch(1),
@@ -91,6 +91,7 @@ export async function getFinanceSettings(
   db: Database,
   userId: string,
   rawMonth: string,
+  includeCategories = true,
 ) {
   const month = monthSchema.parse(rawMonth);
   return db.transaction(async (tx) => {
@@ -98,7 +99,7 @@ export async function getFinanceSettings(
     return {
       ...context,
       month,
-      categories: await readCategories(tx, context.household.id),
+      categories: includeCategories ? await readCategories(tx, context.household.id) : [],
     };
   }, readOptions);
 }
