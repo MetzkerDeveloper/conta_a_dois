@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Download, RefreshCw, WifiOff } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,30 @@ type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<
 type PwaState = { installed: boolean; canPrompt: boolean; openInstall: () => void };
 const PwaContext = createContext<PwaState>({installed:false,canPrompt:false,openInstall:()=>{}});
 export const usePwa = () => useContext(PwaContext);
+
+function subscribeNetwork(callback: () => void) {
+  window.addEventListener('online', callback);
+  window.addEventListener('offline', callback);
+  return () => {
+    window.removeEventListener('online', callback);
+    window.removeEventListener('offline', callback);
+  };
+}
+function subscribeDisplay(callback: () => void) {
+  const media = window.matchMedia('(display-mode: standalone)');
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+}
+function isAppleMobile() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+const serverFalse = () => false;
+const subscribeDevice = () => () => {};
 
 function hasActiveEditor() {
   if (document.querySelector('main dialog[open], main form[aria-busy="true"]')) return true;
@@ -27,32 +51,28 @@ function hasActiveEditor() {
 }
 
 export function PwaProvider({children}:{children:React.ReactNode}) {
-  const [installed,setInstalled]=useState(false);
+  const [installedEvent,setInstalledEvent]=useState(false);
+  const standalone=useSyncExternalStore(subscribeDisplay,isStandalone,serverFalse);
+  const installed=installedEvent||standalone;
   const [canPrompt,setCanPrompt]=useState(false);
-  const [offline,setOffline]=useState(false);
+  const offline=useSyncExternalStore(subscribeNetwork,()=>!navigator.onLine,serverFalse);
   const [waiting,setWaiting]=useState<ServiceWorker|null>(null);
   const [installOpen,setInstallOpen]=useState(false);
-  const [ios,setIos]=useState(false);
+  const ios=useSyncExternalStore(subscribeDevice,isAppleMobile,serverFalse);
   const [updateError,setUpdateError]=useState('');
   const [updating,setUpdating]=useState(false);
   const prompt=useRef<InstallPrompt|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const approved=useRef(false);
   useEffect(()=>{
-    const media=window.matchMedia('(display-mode: standalone)');
-    const detect=()=>setInstalled(media.matches || Boolean((navigator as Navigator & {standalone?:boolean}).standalone));
-    const network=()=>setOffline(!navigator.onLine);
     const before=(event:Event)=>{event.preventDefault();prompt.current=event as InstallPrompt;setCanPrompt(true);};
-    const onInstalled=()=>{prompt.current=null;setCanPrompt(false);setInstalled(true);setInstallOpen(false);dialog.current?.close();};
-    const agent=navigator.userAgent;
-    setIos(/iPad|iPhone|iPod/.test(agent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-    detect();network();
-    media.addEventListener('change',detect);
+    const onInstalled=()=>{prompt.current=null;setCanPrompt(false);setInstalledEvent(true);setInstallOpen(false);dialog.current?.close();};
     window.addEventListener('beforeinstallprompt',before);
     window.addEventListener('appinstalled',onInstalled);
-    window.addEventListener('online',network);
-    window.addEventListener('offline',network);
-    return ()=>{media.removeEventListener('change',detect);window.removeEventListener('beforeinstallprompt',before);window.removeEventListener('appinstalled',onInstalled);window.removeEventListener('online',network);window.removeEventListener('offline',network);};
+    return ()=>{
+      window.removeEventListener('beforeinstallprompt',before);
+      window.removeEventListener('appinstalled',onInstalled);
+    };
   },[]);
   useEffect(()=>{
     if(process.env.NODE_ENV!=='production'||!('serviceWorker' in navigator)||!window.isSecureContext)return;
