@@ -1,0 +1,47 @@
+name: Preparar Passkeys (temporário)
+on:
+  push:
+    branches: [feat/biometric-authentication]
+    paths:
+      - '.github/workflows/prepare-passkeys.yml'
+      - 'db/schema.ts'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar versão compatível
+        run: |
+          npm ci
+          VERSION=$(node -p "require('./node_modules/better-auth/package.json').version")
+          npm view "@better-auth/passkey@$VERSION" version peerDependencies --json
+          npm install --save-exact "@better-auth/passkey@$VERSION"
+      - name: Gerar migration e validar lockfile
+        run: |
+          npm run db:generate
+          npm ci
+          npm run lint
+          npm run typecheck
+      - name: Empacotar alterações geradas
+        run: |
+          mkdir -p /tmp/passkeys-output
+          git add package.json package-lock.json db/migrations
+          git diff --cached --binary > /tmp/passkeys-output/generated.patch
+          cp package.json package-lock.json /tmp/passkeys-output/
+          cp -r db/migrations /tmp/passkeys-output/
+          git diff --cached --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passkeys-generated
+          path: /tmp/passkeys-output/
+          retention-days: 7
+      - name: Disponibilizar patch para revisão
+        run: cat /tmp/passkeys-output/generated.patch
