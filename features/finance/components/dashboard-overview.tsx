@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CircleCheck, Clock3, Eye, EyeOff, Wallet } from 'lucide-react';
 import { formatMoney } from '@/lib/money';
+import { useHydrated } from '@/lib/use-hydrated';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { percentageTenths, type BreakdownItem } from '../dashboard-summary';
@@ -23,6 +24,7 @@ const percent = (tenths: number) =>
 export function DashboardOverview({
   incomeCents, expenseCents, unpaidCents, incomesComplete, categories, shares,
 }: OverviewProps) {
+  const hydrated = useHydrated();
   const [hidden, setHidden] = useState(false);
   const [view, setView] = useState<'categories' | 'shares'>('categories');
   const money = (cents: number) => hidden ? '•••••' : formatMoney(cents);
@@ -36,7 +38,7 @@ export function DashboardOverview({
         <Card className="min-w-0 overflow-hidden border-transparent! bg-primary! p-5 text-primary-foreground! min-[641px]:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm!"><Wallet size={20} aria-hidden="true" /> Sobra prevista do casal</h2>
-            <button type="button" className="grid size-11 shrink-0 place-items-center rounded-lg border border-current/40" aria-label={hidden ? 'Mostrar valores do resumo' : 'Ocultar valores do resumo'} onClick={() => setHidden(!hidden)}>
+            <button type="button" className="grid size-11 shrink-0 place-items-center rounded-lg border border-current/40" aria-label={hidden ? 'Mostrar valores do resumo' : 'Ocultar valores do resumo'} disabled={!hydrated} onClick={() => setHidden((previous) => !previous)}>
               {hidden ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
             </button>
           </div>
@@ -83,8 +85,8 @@ export function DashboardOverview({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2>Distribuição das despesas</h2>
           <div role="group" aria-label="Tipo de distribuição" className="flex flex-wrap gap-2">
-            <Button aria-pressed={view === 'categories'} variant={view === 'categories' ? 'primary' : 'secondary'} onClick={() => setView('categories')}>Categorias</Button>
-            <Button aria-pressed={view === 'shares'} variant={view === 'shares' ? 'primary' : 'secondary'} onClick={() => setView('shares')}>Por pessoa</Button>
+            <Button disabled={!hydrated} aria-pressed={view === 'categories'} variant={view === 'categories' ? 'primary' : 'secondary'} onClick={() => setView('categories')}>Categorias</Button>
+            <Button disabled={!hydrated} aria-pressed={view === 'shares'} variant={view === 'shares' ? 'primary' : 'secondary'} onClick={() => setView('shares')}>Por pessoa</Button>
           </div>
         </div>
         {rows.length ? (
