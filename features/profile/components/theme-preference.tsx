@@ -67,7 +67,7 @@ export function ThemePreference() {
         <CurrentIcon size={19} aria-hidden="true" />
       </button>
       <fieldset id={panelId} hidden={!open} disabled={!hydrated}
-        className="absolute top-full right-0 z-50 mt-2 w-52 min-w-0 rounded-xl border border-border bg-surface p-2 shadow-xl">
+        className="absolute top-full right-0 z-50 mt-2 w-52 min-w-0 max-[480px]:fixed max-[480px]:top-[76px] max-[480px]:right-3 max-[480px]:mt-0 max-[480px]:max-w-[calc(100vw-24px)] rounded-xl border border-border bg-surface p-2 shadow-xl">
         <legend className="sr-only">Aparência</legend>
         <p className="px-2 py-1.5 text-xs font-semibold text-muted">Aparência</p>
         {options.map(({ value, label, icon: Icon }) => (
