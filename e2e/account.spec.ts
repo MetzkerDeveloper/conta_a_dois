@@ -757,6 +757,41 @@ test('cadastra nova senha por e-mail e usa a senha atualizada no login', async (
   await expect(page).toHaveURL(/\/comecar$/, { timeout: 30_000 });
 });
 
+test('registra repasse parcial, confirma recebimento e filtra o histórico', async ({page,context,browser}) => {
+  const ana = await signIn(context, 'Ana');
+  const other = await browser.newContext({baseURL,viewport:page.viewportSize()});
+  try {
+    const bruno = await signIn(other,'Bruno');
+    await createHousehold(db,ana,{name:'Repasses de teste',displayName:'Ana',splitMode:'equal',higherShareBps:7000,transferDay:25,consent:true});
+    const invite = await createHouseholdInvite(db,ana);
+    await acceptHouseholdInvite(db,bruno,{token:invite.token,displayName:'Bruno',consent:true});
+    for (const userId of [ana,bruno]) await saveIncome(db,userId,{month:'2026-11',amount:'2000',version:0});
+    const data = await getMonthlyFinance(db,ana,'2026-11');
+    await createExpense(db,ana,{month:'2026-11',description:'Conta compartilhada',amount:'1000',dueDate:'2026-11-10',categoryId:data.categories[0]!.id,paidByUserId:bruno,notes:'',creationKey:randomUUID()});
+    await page.goto('/casal/repasses?mes=2026-11');
+    await expect(page).toHaveURL(/\/casal\/repasses$/);
+    await expect(page.getByTestId('settlement-balance')).toContainText('500,00');
+    await page.getByLabel('Valor que você já enviou (R$)',{exact:true}).fill('200');
+    await page.getByRole('button',{name:'Registrar envio realizado',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Confirmar envio registrado'}).click();
+    await expect(page.getByTestId('settlement-pending')).toContainText('200,00');
+    await expect(page.getByTestId('settlement-balance')).toContainText('500,00');
+    await expect(page.getByRole('button',{name:'Confirmar recebimento',exact:true})).toHaveCount(0);
+    const receiver = await other.newPage();
+    await receiver.goto('/casal/repasses?mes=2026-11');
+    await expect(receiver).toHaveURL(/\/casal\/repasses$/);
+    await receiver.getByRole('button',{name:'Confirmar recebimento',exact:true}).click();
+    await receiver.getByRole('dialog').getByRole('button',{name:'Confirmar que recebi'}).click();
+    await expect(receiver.getByTestId('settlement-confirmed')).toContainText('200,00');
+    await expect(receiver.getByTestId('settlement-balance')).toContainText('300,00');
+    await receiver.getByRole('button',{name:'Pendentes',exact:true}).click();
+    await expect(receiver.getByRole('heading',{name:'Nenhum repasse encontrado'})).toBeVisible();
+    await receiver.getByRole('button',{name:'Confirmados',exact:true}).click();
+    await expect(receiver.getByRole('list',{name:'Lista de repasses'}).getByRole('listitem')).toHaveCount(1);
+    expect(await receiver.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally { await other.close(); }
+});
+
 test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado', async ({
   page,
   context,
