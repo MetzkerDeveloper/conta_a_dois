@@ -142,6 +142,7 @@ export function ExpenseForm({
       ) : (
         <input type="hidden" name="creationKey" value={creationKey} />
       )}
+      <div>
       <FieldLabel htmlFor="expense-description">Descrição</FieldLabel>
       <Input
         id="expense-description"
@@ -154,6 +155,7 @@ export function ExpenseForm({
         required
       />
       <FieldError state={state} name="description" id="expense-description" />
+      </div>
       <div className="grid min-w-0 gap-4 min-[641px]:grid-cols-2">
         <div>
           <FieldLabel htmlFor="expense-amount">Valor (R$)</FieldLabel>
@@ -184,6 +186,7 @@ export function ExpenseForm({
       <FieldError state={state} name="dueDate" id="expense-due" />
         </div>
       </div>
+      <div>
       <FieldLabel htmlFor="expense-category">Categoria</FieldLabel>
       <Select
         id="expense-category"
@@ -203,6 +206,8 @@ export function ExpenseForm({
         ))}
       </Select>
       <FieldError state={state} name="categoryId" id="expense-category" />
+      </div>
+      <div>
       <FieldLabel htmlFor="expense-payer">Quem pagou?</FieldLabel>
       <Select
         id="expense-payer"
@@ -226,6 +231,8 @@ export function ExpenseForm({
           mude para “Ainda não foi paga”.
         </p>
       )}
+      </div>
+      <div>
       <FieldLabel htmlFor="expense-notes">Observações (opcional)</FieldLabel>
       <Textarea
         id="expense-notes"
@@ -236,6 +243,7 @@ export function ExpenseForm({
         rows={3}
       </Textarea>
       <FieldError state={state} name="notes" id="expense-notes" />
+      </div>
       <p className="form-note muted">
         Esta despesa entra na competência de {monthLabel(month)}, mesmo que o
         vencimento seja em outro mês.
