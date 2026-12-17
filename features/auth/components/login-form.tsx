@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { authClient } from '@/lib/auth-client';
+import { Fingerprint } from 'lucide-react';
+import { usePlatformAuthenticator } from './use-platform-authenticator';
 import { preparePasswordLogin } from '../actions';
 
 const schema = z.object({
@@ -19,6 +21,8 @@ export function LoginForm({
   returnPath: string;
   linkError: boolean;
 }) {
+  const supported = usePlatformAuthenticator();
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
   const [message, setMessage] = useState('');
   const [error, setError] = useState(
@@ -148,7 +152,7 @@ export function LoginForm({
       <button
         type="submit"
         className="button primary full-width auth-submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || passkeyBusy}
       >
         {isSubmitting
           ? 'Aguarde…'
@@ -158,6 +162,23 @@ export function LoginForm({
               ? 'Enviar e-mail para cadastrar senha'
               : 'Entrar'}
       </button>
+      {mode === 'login' && supported && (
+        <button type="button" className="button secondary full-width" disabled={isSubmitting || passkeyBusy}
+          onClick={async () => {
+            setPasskeyBusy(true);
+            setError('');
+            setMessage('');
+            try {
+              const result = await authClient.signIn.passkey();
+              if (result.error) throw new Error();
+              window.location.assign(returnPath);
+            } catch {
+              setError('Não foi possível entrar com a chave de acesso. Tente novamente ou use e-mail e senha.');
+            } finally { setPasskeyBusy(false); }
+          }}>
+          <Fingerprint size={20} /> {passkeyBusy ? 'Aguarde…' : 'Entrar com biometria ou chave de acesso'}
+        </button>
+      )}
       <div className="account-links">
         <button
           type="button"

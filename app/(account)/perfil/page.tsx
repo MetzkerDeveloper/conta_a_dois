@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { getSession } from '@/lib/session';
+import { PasskeySettings } from '@/features/auth/components/passkey-settings';
 import { InstallApp } from '@/features/pwa/install-app';
 import { Database, LockKeyhole, UserRound } from 'lucide-react';
 import { requireUser } from '@/features/household/queries';
@@ -7,6 +9,8 @@ import { ChangePasswordForm } from '@/features/auth/components/change-password-f
 
 export default async function ProfilePage() {
   const user = await requireUser('/perfil');
+  const current = await getSession();
+  const fresh = !!current && Date.now() - new Date(current.session.createdAt).getTime() < 300_000;
   return (
     <div className="mx-auto max-w-[760px] [&>.panel]:mt-6 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2.5 [&_h2+p]:mt-3">
       <div className="page-heading">
@@ -54,6 +58,11 @@ export default async function ProfilePage() {
           dispositivos serão desconectados.
         </p>
         <ChangePasswordForm />
+      </section>
+      <section className="panel account-card" aria-labelledby="profile-passkey-title">
+        <h2 id="profile-passkey-title">Biometria e chaves de acesso</h2>
+        <p className="muted">Use a digital, o rosto ou o desbloqueio do dispositivo. Sua senha continua disponível.</p>
+        <PasskeySettings fresh={fresh} />
       </section>
       <section id="dados-privacidade" className="panel account-card scroll-mt-28" aria-labelledby="profile-data-title">
         <h2 id="profile-data-title"><Database size={20} /> Dados e privacidade</h2>

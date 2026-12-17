@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth/minimal';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { passkey } from '@better-auth/passkey';
 import { magicLink } from 'better-auth/plugins';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import type { Database } from '@/db';
@@ -96,6 +97,8 @@ export function createAuth(config: AuthConfig) {
     session: {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
+      disableSessionRefresh: true,
+      freshAge: 60 * 5,
       cookieCache: { enabled: false },
     },
     rateLimit: { enabled: true, storage: 'database', window: 60, max: 60 },
@@ -107,6 +110,13 @@ export function createAuth(config: AuthConfig) {
       },
     },
     plugins: [
+      passkey({
+        rpID: new URL(config.baseURL).hostname,
+        rpName: 'Contas a Dois',
+        origin: new URL(config.baseURL).origin,
+        authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+        registration: { requireSession: true },
+      }),
       magicLink({
         expiresIn: 60 * 10,
         storeToken: 'hashed',
