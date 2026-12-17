@@ -23,9 +23,14 @@ jobs:
           npm ci
           npm audit --json > /tmp/audit-before.json || true
           node -e 'const a=require("/tmp/audit-before.json"); for(const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name,v.severity,JSON.stringify(v.via),JSON.stringify(v.fixAvailable));'
-          npm audit fix --package-lock-only --ignore-scripts
+          # Audit ranges: cross-spawn <7.1.1; minimatch 11.x <=11.0.7.
+          npm view cross-spawn@7.1.1 version engines --json
+          npm view minimatch@11.0.8 version engines --json
+          npm pkg set 'overrides.cross-spawn=^7.1.1' 'overrides.eslint-config-next.minimatch=^11.0.8'
+          npm install --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts || true
           npm ci
-          npm audit --audit-level=high
+          npm audit --audit-level=moderate
           npm ls better-auth @better-auth/core @better-auth/drizzle-adapter @better-auth/passkey better-call cross-spawn minimatch
       - name: Validar código e schema
         run: |
