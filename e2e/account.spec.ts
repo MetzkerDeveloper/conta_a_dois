@@ -358,9 +358,15 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await partnerPage
       .getByRole('link', { name: 'Ajustes', exact: true })
       .click();
+    await partnerPage.getByRole('radio', { name: /Divisão igualitária/ }).check();
+    await expect(partnerPage.getByLabel('Percentual de quem tem a maior renda', { exact: true })).not.toBeVisible();
+    await partnerPage.getByRole('radio', { name: /Proporcional à renda/ }).check();
+    await expect(partnerPage.getByText('A divisão será calculada automaticamente', { exact: false })).toBeVisible();
+    await partnerPage.getByRole('radio', { name: /Percentual personalizado/ }).check();
     await partnerPage
       .getByLabel('Percentual de quem tem a maior renda', { exact: true })
       .fill('60');
+    await expect(partnerPage.getByLabel('Prévia da divisão')).toContainText('60,00%');
     await partnerPage
       .getByLabel('Pagador responsável', { exact: true })
       .selectOption({ label: 'Bruno' });
@@ -757,6 +763,41 @@ test('cadastra nova senha por e-mail e usa a senha atualizada no login', async (
   await expect(page).toHaveURL(/\/comecar$/, { timeout: 30_000 });
 });
 
+test('registra repasse parcial, confirma recebimento e filtra o histórico', async ({page,context,browser}) => {
+  const ana = await signIn(context, 'Ana');
+  const other = await browser.newContext({baseURL,viewport:page.viewportSize()});
+  try {
+    const bruno = await signIn(other,'Bruno');
+    await createHousehold(db,ana,{name:'Repasses de teste',displayName:'Ana',splitMode:'equal',higherShareBps:7000,transferDay:25,consent:true});
+    const invite = await createHouseholdInvite(db,ana);
+    await acceptHouseholdInvite(db,bruno,{token:invite.token,displayName:'Bruno',consent:true});
+    for (const userId of [ana,bruno]) await saveIncome(db,userId,{month:'2026-11',amount:'2000',version:0});
+    const data = await getMonthlyFinance(db,ana,'2026-11');
+    await createExpense(db,ana,{month:'2026-11',description:'Conta compartilhada',amount:'1000',dueDate:'2026-11-10',categoryId:data.categories[0]!.id,paidByUserId:bruno,notes:'',creationKey:randomUUID()});
+    await page.goto('/casal/repasses?mes=2026-11');
+    await expect(page).toHaveURL(/\/casal\/repasses$/);
+    await expect(page.getByTestId('settlement-balance')).toContainText('500,00');
+    await page.getByLabel('Valor que você já enviou (R$)',{exact:true}).fill('200');
+    await page.getByRole('button',{name:'Registrar envio realizado',exact:true}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Confirmar envio registrado'}).click();
+    await expect(page.getByTestId('settlement-pending')).toContainText('200,00');
+    await expect(page.getByTestId('settlement-balance')).toContainText('500,00');
+    await expect(page.getByRole('button',{name:'Confirmar recebimento',exact:true})).toHaveCount(0);
+    const receiver = await other.newPage();
+    await receiver.goto('/casal/repasses?mes=2026-11');
+    await expect(receiver).toHaveURL(/\/casal\/repasses$/);
+    await receiver.getByRole('button',{name:'Confirmar recebimento',exact:true}).click();
+    await receiver.getByRole('dialog').getByRole('button',{name:'Confirmar que recebi'}).click();
+    await expect(receiver.getByTestId('settlement-confirmed')).toContainText('200,00');
+    await expect(receiver.getByTestId('settlement-balance')).toContainText('300,00');
+    await receiver.getByRole('button',{name:'Pendentes',exact:true}).click();
+    await expect(receiver.getByRole('heading',{name:'Nenhum repasse encontrado'})).toBeVisible();
+    await receiver.getByRole('button',{name:'Confirmados',exact:true}).click();
+    await expect(receiver.getByRole('list',{name:'Lista de repasses'}).getByRole('listitem')).toHaveCount(1);
+    expect(await receiver.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally { await other.close(); }
+});
+
 test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado', async ({
   page,
   context,
@@ -802,6 +843,7 @@ test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado
       page.getByRole('heading', { name: 'Evolução financeira' }),
     ).toBeVisible();
     const reserve = page.getByRole('region', { name: 'Simulador de reserva' });
+    await page.getByRole('button', {name:'Abrir simulador', exact:true}).click();
     await expect(reserve).toContainText('1.500,00');
     await expect(reserve).toContainText('18.000,00');
     await expect(reserve).toContainText('4 meses para chegar');
@@ -822,6 +864,19 @@ test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado
     await expect(reserve).toContainText('O simulador fica disponível');
     await page.getByRole('button', { name: /^novembro de 2026:/ }).click();
     await expect(slider).toBeEnabled();
+    await page.getByRole('button',{name:'Tabela',exact:true}).click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await page.getByRole('button',{name:/^outubro de 2026:/}).click();
+    await expect(slider).toBeDisabled();
+    await page.getByRole('button',{name:'Gráfico',exact:true}).click();
+    await page.getByRole('button',{name:/^novembro de 2026:/}).click();
+    await expect(slider).toBeEnabled();
+    await page.getByRole('button',{name:'Recolher simulador'}).click();
+    await expect(slider).not.toBeVisible();
+    await page.getByRole('button',{name:'12 meses',exact:true}).click();
+    await page.getByRole('button',{name:'Atualizar período'}).click();
+    await expect(page).toHaveURL(/periodo=12/);
+    await expect(page.getByRole('button',{name:'12 meses',exact:true})).toHaveAttribute('aria-pressed','true');
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -947,4 +1002,37 @@ test('perfil exige login e preserva o retorno para a página', async ({
 }) => {
   await page.goto('/perfil');
   await expect(page).toHaveURL(/\/login\?next=%2Fperfil/);
+});
+
+test('cria, busca, edita, arquiva e reativa categorias', async ({ page, context }) => {
+  const ana = await signIn(context, 'Ana');
+  await createHousehold(db, ana, {
+    name: 'Categorias de teste', displayName: 'Ana', splitMode: 'equal',
+    higherShareBps: 7000, transferDay: 25, consent: true,
+  });
+  await page.goto('/casal/categorias');
+  await expect(page.getByRole('heading', { name: 'Categorias', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Nova categoria', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nome', { exact: true }).fill('Animais especiais');
+  await dialog.getByRole('button', { name: 'Ciano', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Criar categoria', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Categoria salva.');
+  await page.getByLabel('Buscar categoria').fill('ANIMAIS');
+  await expect(page.getByRole('list', { name: 'Lista de categorias' }).getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Editar Animais especiais', exact: true }).click();
+  await dialog.getByLabel('Nome', { exact: true }).fill('Animais de casa');
+  await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('button', { name: 'Arquivar Animais de casa' })).toBeVisible();
+  await page.getByRole('button', { name: 'Arquivar Animais de casa' }).click();
+  await dialog.getByRole('button', { name: 'Confirmar arquivamento' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nenhuma categoria encontrada' })).toBeVisible();
+  await page.getByRole('button', { name: /^Arquivadas/ }).click();
+  await page.getByRole('button', { name: 'Reativar Animais de casa' }).click();
+  await dialog.getByRole('button', { name: 'Confirmar reativação' }).click();
+  await page.getByRole('button', { name: /^Ativas/ }).click();
+  await expect(page.getByRole('button', { name: 'Editar Animais de casa' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

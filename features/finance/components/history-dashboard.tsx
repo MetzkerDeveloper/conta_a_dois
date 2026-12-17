@@ -2,8 +2,11 @@
 
 import { selectCompetence } from '../competence-actions';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input, FieldLabel } from '@/components/ui/form-controls';
+import { HistoryChart } from './history-chart';
 import {
-  ChartNoAxesCombined,
   PiggyBank,
   ReceiptText,
   TrendingUp,
@@ -24,6 +27,8 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
   const hydrated = useHydrated();
   const [selectedMonth, setSelectedMonth] = useState(data.month);
   const [percent, setPercent] = useState(50);
+  const [reserveOpen, setReserveOpen] = useState(false);
+  const [range, setRange] = useState(data.range);
   const selected =
     data.rows.find((row) => row.month === selectedMonth) ?? data.rows.at(-1)!;
   const complete = data.rows.filter((row) => row.started && row.outlook);
@@ -47,15 +52,6 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
     percent,
     selected.expenseCents,
   );
-  const maxCents = Math.max(
-    1,
-    ...data.rows.flatMap((row) => [
-      row.expenseCents,
-      row.outlook?.incomeCents ?? 0,
-    ]),
-  );
-  const width = (cents: number) =>
-    `${Number((BigInt(cents) * 10000n) / BigInt(maxCents)) / 100}%`;
   const categoryPercent = (cents: number) =>
     Number((BigInt(cents) * 100n) / (categoryTotal || 1n));
   const previous =
@@ -82,49 +78,41 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </div>
         <RefreshFinance />
       </div>
-      <form action={selectCompetence.bind(null, '/casal/evolucao')} className="my-6 flex flex-wrap items-end gap-4 [&>div]:flex-[1_1_180px] [&>div]:max-w-[260px] max-[640px]:[&>div]:max-w-none">
-        <div>
-          <label htmlFor="history-end">Até a competência</label>
-          <input
-            id="history-end"
-            name="month"
-            type="month"
-            defaultValue={data.month}
-            min="2000-01"
-            max="2199-12"
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="history-range">Histórico</label>
-          <select id="history-range" name="periodo" defaultValue={data.range}>
-            <option value="6">Últimos 6 meses</option>
-            <option value="12">Últimos 12 meses</option>
-          </select>
-        </div>
-        <button className="button secondary" type="submit">
-          Atualizar período
-        </button>
-      </form>
-      <div className="summary-grid finance-summary">
-        <section className="panel stat">
-          <span className="stat-label">
+      <Card className="mb-4 p-4">
+        <form action={selectCompetence.bind(null, '/casal/evolucao')} className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1 basis-40">
+            <FieldLabel htmlFor="history-end">Até a competência</FieldLabel>
+            <Input id="history-end" name="month" type="month" defaultValue={data.month} min="2000-01" max="2199-12" required />
+          </div>
+          <div className="grid gap-1">
+            <span className="text-sm font-medium">Período</span>
+            <div role="group" aria-label="Período do histórico" className="flex gap-2">
+              {(['6','12'] as const).map(value => <Button key={value} disabled={!hydrated} aria-pressed={range===value} variant={range===value?'primary':'secondary'} onClick={()=>setRange(value)}>{value} meses</Button>)}
+            </div>
+            <input type="hidden" name="periodo" value={range} />
+          </div>
+          <Button type="submit" disabled={!hydrated}>Atualizar período</Button>
+        </form>
+      </Card>
+      <div className="mb-4 grid min-w-0 grid-cols-1 gap-3 min-[480px]:grid-cols-2 min-[1251px]:grid-cols-4">
+        <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-surface p-4 [&>strong]:text-xl [&>strong]:font-semibold [&>strong]:[overflow-wrap:anywhere] [&>small]:text-xs [&>small]:text-muted">
+          <span className="flex items-center gap-2 text-sm text-muted [&>svg]:shrink-0 [&>svg]:text-primary">
             <Wallet size={18} />
             Renda no período
           </span>
           <strong>{formatMoney(summary.incomeCents)}</strong>
           <small>{summary.count} meses iniciados com as duas rendas</small>
         </section>
-        <section className="panel stat">
-          <span className="stat-label">
+        <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-surface p-4 [&>strong]:text-xl [&>strong]:font-semibold [&>strong]:[overflow-wrap:anywhere] [&>small]:text-xs [&>small]:text-muted">
+          <span className="flex items-center gap-2 text-sm text-muted [&>svg]:shrink-0 [&>svg]:text-primary">
             <ReceiptText size={18} />
             Despesas no período
           </span>
           <strong>{formatMoney(summary.expenseCents)}</strong>
           <small>Nos mesmos meses com cálculo disponível</small>
         </section>
-        <section className="panel stat">
-          <span className="stat-label">
+        <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-surface p-4 [&>strong]:text-xl [&>strong]:font-semibold [&>strong]:[overflow-wrap:anywhere] [&>small]:text-xs [&>small]:text-muted">
+          <span className="flex items-center gap-2 text-sm text-muted [&>svg]:shrink-0 [&>svg]:text-primary">
             <TrendingUp size={18} />
             Sobra prevista no período
           </span>
@@ -135,8 +123,8 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           </strong>
           <small>Renda menos despesas, incluindo meses abertos</small>
         </section>
-        <section className="panel stat">
-          <span className="stat-label">
+        <section className="grid min-w-0 gap-2 rounded-xl border border-border bg-surface p-4 [&>strong]:text-xl [&>strong]:font-semibold [&>strong]:[overflow-wrap:anywhere] [&>small]:text-xs [&>small]:text-muted">
+          <span className="flex items-center gap-2 text-sm text-muted [&>svg]:shrink-0 [&>svg]:text-primary">
             <PiggyBank size={18} />
             Média mensal de sobra
           </span>
@@ -167,80 +155,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           </form>
         </section>
       )}
-      <section
-        className="panel account-card my-6!"
-        aria-labelledby="history-title"
-      >
-        <div className="section-heading">
-          <h2 id="history-title">
-            <ChartNoAxesCombined size={20} />
-            Renda × despesas
-          </h2>
-          <span className="period-status">Selecione um mês para explorar</span>
-        </div>
-        <div className="my-5 flex flex-wrap items-center gap-x-[22px] gap-y-2 text-[13px] [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&_i]:size-3 [&_i]:rounded">
-          <span>
-            <i className="bg-primary" />
-            Renda
-          </span>
-          <span>
-            <i className="bg-[var(--chart-expense)]" />
-            Despesas
-          </span>
-        </div>
-        <div className="grid gap-1.5">
-          {data.rows.map((row) => (
-            <button
-              key={row.month}
-              type="button"
-              className="grid w-full cursor-pointer grid-cols-[155px_minmax(50px,1fr)_160px] items-center gap-5 rounded-[10px] border border-transparent px-3 py-3.5 text-left text-foreground hover:border-border hover:bg-primary-soft aria-pressed:border-border aria-pressed:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary max-[640px]:grid-cols-2 max-[640px]:gap-2.5"
-              disabled={!hydrated}
-              aria-pressed={row.month === selected.month}
-              onClick={() => setSelectedMonth(row.month)}
-              aria-label={`${monthLabel(row.month)}: ${row.started ? (row.outlook ? `renda ${formatMoney(row.outlook.incomeCents)}, despesas ${formatMoney(row.expenseCents)}, sobra ${formatMoney(row.outlook.remainingCents)}` : 'rendas incompletas') : 'sem lançamentos'}`}
-            >
-              <span className="text-[13px] capitalize">
-                {monthLabel(row.month)}
-              </span>
-              <span className="grid gap-[5px] max-[640px]:col-span-2 max-[640px]:row-start-2">
-                <span className="block h-2 overflow-hidden rounded bg-border [&>i]:block [&>i]:h-full [&>i]:rounded-[inherit]">
-                  <i
-                    className="bg-primary"
-                    style={{
-                      width:
-                        row.started && row.outlook
-                          ? width(row.outlook.incomeCents)
-                          : '0%',
-                    }}
-                  />
-                </span>
-                <span className="block h-2 overflow-hidden rounded bg-border [&>i]:block [&>i]:h-full [&>i]:rounded-[inherit]">
-                  <i
-                    className="bg-[var(--chart-expense)]"
-                    style={{
-                      width: row.started ? width(row.expenseCents) : '0%',
-                    }}
-                  />
-                </span>
-              </span>
-              <span className="text-right text-[13px] font-semibold max-[640px]:col-start-2 max-[640px]:row-start-1 [&>small]:mt-1 [&>small]:block [&>small]:text-[11px] [&>small]:font-normal [&>small]:text-muted">
-                {row.started
-                  ? row.outlook
-                    ? formatMoney(row.outlook.remainingCents)
-                    : 'Rendas incompletas'
-                  : 'Sem lançamentos'}
-                <small>
-                  {row.started
-                    ? row.closed
-                      ? 'Fechado'
-                      : 'Em aberto · previsão'
-                    : 'Fora dos indicadores'}
-                </small>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+      <HistoryChart rows={data.rows} selected={selected.month} onSelect={setSelectedMonth} hydrated={hydrated} />
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 [&>h2]:capitalize" aria-live="polite">
         <h2>{monthLabel(selected.month)}</h2>
         <form action={selectCompetence.bind(null, '/casal')}>
@@ -250,7 +165,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </form>
       </div>
       {comparable && (
-        <p className="muted mt-3 mb-5 text-[13px]">
+        <p className="rounded-xl border border-border bg-surface p-3 text-sm text-muted">
           Em relação ao mês anterior: renda{' '}
           {formatMoney(
             safeCents(
@@ -356,7 +271,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
                   <li key={category.id}>
                     <div>
                       <span>{category.name}</span>
-                      <strong>{formatMoney(category.amountCents)}</strong>
+                      <strong className="text-right">{formatMoney(category.amountCents)} · {categoryPercent(category.amountCents)}%</strong>
                     </div>
                     <progress
                       value={categoryPercent(category.amountCents)}
@@ -369,25 +284,24 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           )}
         </section>
       </div>
-      <section
-        className="panel account-card my-6! grid grid-cols-2 gap-8 max-[900px]:grid-cols-1 [&_h2]:my-2.5 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2.5 [&_label]:mt-6 [&_input[type=range]]:min-h-11 [&_input[type=range]]:w-full [&_input[type=range]]:px-0! [&_input[type=range]]:accent-primary"
-        aria-labelledby="reserve-title"
-      >
-        <div>
-          <p className="eyebrow">Próximo passo</p>
-          <h2 id="reserve-title">
-            <PiggyBank size={21} />
-            Simulador de reserva
-          </h2>
+      <Card className="my-6 grid min-w-0 gap-4 p-4 sm:p-6" aria-labelledby="reserve-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="reserve-title" className="flex items-center gap-2"><PiggyBank size={21} aria-hidden="true" />Simulador de reserva</h2>
+          <Button disabled={!hydrated} aria-expanded={reserveOpen} aria-controls="reserve-content" onClick={()=>setReserveOpen(!reserveOpen)}>{reserveOpen?'Recolher simulador':'Abrir simulador'}</Button>
+        </div>
+        <p className="text-sm text-muted">Simule quanto poderia reservar por mês, sem registrar dinheiro guardado.</p>
+        <div id="reserve-content" hidden={!reserveOpen} className={reserveOpen ? 'grid min-w-0 gap-5 min-[901px]:grid-cols-2' : undefined}>
+        <div className="min-w-0">
           <p className="muted">
             Explore uma contribuição mensal com base na sobra de{' '}
             {monthLabel(selected.month)}. A simulação começa em zero, sem
             rendimentos e sem considerar uma reserva já existente.
           </p>
-          <label htmlFor="reserve-percent">
+          <label htmlFor="reserve-percent" className="mt-4 block">
             Separar {percent}% da sobra positiva do casal
           </label>
           <input
+            className="min-h-11! w-full accent-primary"
             id="reserve-percent"
             type="range"
             min="0"
@@ -436,65 +350,8 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
             </p>
           )}
         </div>
-      </section>
-      <section className="panel account-card">
-        <h2>Histórico em números</h2>
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full border-collapse text-[13px] whitespace-nowrap [&_th]:border-b [&_td]:border-b [&_th]:border-border [&_td]:border-border [&_th]:px-3 [&_td]:px-3 [&_th]:py-3.5 [&_td]:py-3.5 [&_th]:text-right [&_td]:text-right [&_th:first-child]:text-left [&_thead_th]:font-medium [&_thead_th]:text-muted [&_tbody_th]:font-medium [&_tbody_th]:capitalize">
-            <caption className="sr-only">
-              Renda, despesas e sobra prevista por competência
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Competência</th>
-                <th scope="col">Renda</th>
-                <th scope="col">Despesas</th>
-                <th scope="col">Sobra prevista</th>
-                <th scope="col">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => (
-                <tr key={row.month}>
-                  <th scope="row">
-                    <form action={selectCompetence.bind(null, '/casal')}>
-                      <button className="text-link" type="submit" name="month" value={row.month}>
-                        {monthLabel(row.month)}
-                      </button>
-                    </form>
-                  </th>
-                  <td>
-                    {row.started && row.outlook
-                      ? formatMoney(row.outlook.incomeCents)
-                      : '—'}
-                  </td>
-                  <td>{row.started ? formatMoney(row.expenseCents) : '—'}</td>
-                  <td
-                    className={
-                      row.outlook && row.outlook.remainingCents < 0
-                        ? 'text-danger!'
-                        : ''
-                    }
-                  >
-                    {row.started && row.outlook
-                      ? formatMoney(row.outlook.remainingCents)
-                      : '—'}
-                  </td>
-                  <td>
-                    {!row.started
-                      ? 'Sem lançamentos'
-                      : row.closed
-                        ? 'Fechado'
-                        : row.outlook
-                          ? 'Em aberto'
-                          : 'Rendas incompletas'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
-      </section>
+      </Card>
     </>
   );
 }

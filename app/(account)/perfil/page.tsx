@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { LockKeyhole, UserRound } from 'lucide-react';
+import { Database, LockKeyhole, UserRound } from 'lucide-react';
 import { requireUser } from '@/features/household/queries';
+import { deleteAccountAction } from '@/features/household/actions';
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
 
 export default async function ProfilePage() {
@@ -51,6 +52,20 @@ export default async function ProfilePage() {
           dispositivos serão desconectados.
         </p>
         <ChangePasswordForm />
+      </section>
+      <section id="dados-privacidade" className="panel account-card scroll-mt-28" aria-labelledby="profile-data-title">
+        <h2 id="profile-data-title"><Database size={20} /> Dados e privacidade</h2>
+        <p className="muted">Baixe uma cópia do perfil e dos dados financeiros compartilhados do casal, incluindo rendas, despesas, repasses e fechamentos.</p>
+        <Link className="button secondary mt-4" href="/api/account/export" prefetch={false}>Baixar meus dados (JSON)</Link>
+        <details className="mt-6 rounded-xl border border-danger/30 p-4">
+          <summary className="cursor-pointer font-semibold text-danger">Excluir conta e dados</summary>
+          <p className="my-3 text-sm">A exclusão é imediata e irreversível. Ela apaga este perfil e todo o espaço financeiro compartilhado: seu par também perde acesso ao histórico e precisará criar outro casal. Baixe a cópia dos dados antes de continuar.</p>
+          <form action={deleteAccountAction} className="grid gap-3">
+            <label htmlFor="delete-confirmation">Para confirmar, digite <strong>EXCLUIR</strong>.</label>
+            <input id="delete-confirmation" name="confirmation" autoComplete="off" required pattern="EXCLUIR" title="Digite EXCLUIR para confirmar." />
+            <button className="button danger-button" type="submit">Excluir conta e dados do casal</button>
+          </form>
+        </details>
       </section>
     </div>
   );
