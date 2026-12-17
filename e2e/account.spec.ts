@@ -276,7 +276,9 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
       .getByRole('link', { name: 'Nova despesa', exact: true })
       .click();
     await page.getByLabel('Descrição', { exact: true }).fill('Aluguel real');
-    await page.getByLabel('Valor (R$)', { exact: true }).fill('4.000,00');
+    await page.getByLabel('Valor (R$)', { exact: true }).fill('4000');
+    await page.getByLabel('Valor (R$)', { exact: true }).blur();
+    await expect(page.getByLabel('Valor (R$)', { exact: true })).toHaveValue('4.000,00');
     await page
       .getByLabel('Categoria', { exact: true })
       .selectOption({ label: 'Moradia' });

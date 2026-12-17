@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { rememberCompetence } from './competence';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
+import { financeFieldErrors } from './form-errors';
 import { getDb } from '@/db';
 import { requireHousehold } from '@/features/household/queries';
 import { consumeActionLimit } from '@/lib/security/action-rate-limit';
@@ -18,8 +19,9 @@ import {
   updateExpense,
 } from './service';
 
-export type FinanceState = { error?: string; message?: string };
+export type FinanceState = { error?: string; message?: string; fields?: Record<string, string> };
 const failure = (error: unknown): FinanceState => ({
+  ...(error instanceof ZodError ? { fields: financeFieldErrors(error) } : {}),
   error:
     error instanceof FinanceError
       ? error.message
