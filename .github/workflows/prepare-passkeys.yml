@@ -21,9 +21,15 @@ jobs:
       - name: Instalar versão compatível
         run: |
           npm ci
-          VERSION=$(node -p "require('./node_modules/better-auth/package.json').version")
+          # Keep all Better Auth packages on the same published release.
+          VERSION=1.7.30
+          npm view "better-auth@$VERSION" version dependencies --json
+          npm view "@better-auth/drizzle-adapter@$VERSION" version peerDependencies --json
           npm view "@better-auth/passkey@$VERSION" version peerDependencies --json
-          npm install --save-exact "@better-auth/passkey@$VERSION"
+          npm install --save-exact "better-auth@$VERSION" "@better-auth/drizzle-adapter@$VERSION" "@better-auth/passkey@$VERSION"
+          npm ls better-auth @better-auth/core @better-auth/drizzle-adapter @better-auth/passkey better-call
+          npm audit --json > /tmp/passkeys-audit.json || true
+          node -e 'const a=require("/tmp/passkeys-audit.json"); for(const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name,v.severity,JSON.stringify(v.fixAvailable));'
       - name: Gerar migration e validar lockfile
         run: |
           npm run db:generate
