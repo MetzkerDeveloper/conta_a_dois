@@ -27,25 +27,26 @@ const links = [
   { href: '/casal/ajustes', label: 'Ajustes', icon: Settings2 },
   { href: '/casal/categorias', label: 'Categorias', icon: Tags },
 ];
-export function FinanceNavigation() {
+export function FinanceNavigation({ demo = false }: { demo?: boolean }) {
   const pathname = usePathname();
   const moreRef = useRef<HTMLDetailsElement>(null);
-  const primary = ['/casal', '/casal/despesas', '/casal/rendas', '/casal/repasses'];
-  const isActive = (href: string) => href === '/casal' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-  const secondary = links.filter(({ href }) => !primary.includes(href));
+  const navigationLinks = demo ? links.map(item => ({ ...item, href: item.href === '/casal' ? '/' : item.href.slice('/casal'.length) })) : links;
+  const primary = demo ? ['/', '/despesas', '/rendas', '/repasses'] : ['/casal', '/casal/despesas', '/casal/rendas', '/casal/repasses'];
+  const isActive = (href: string) => (href === '/casal' || href === '/') ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const secondary = navigationLinks.filter(({ href }) => !primary.includes(href));
   const moreActive = secondary.some(({ href }) => isActive(href));
   return (
     <aside className="finance-sidebar">
       <div className="finance-space">
         <HeartHandshake size={24} />
         <div>
-          <strong>Nosso espaço</strong>
-          <small>Uma vida a dois. Tudo em dia.</small>
+          <strong>{demo ? 'Ana & Bruno' : 'Nosso espaço'}</strong>
+          <small>{demo ? 'Espaço de demonstração' : 'Uma vida a dois. Tudo em dia.'}</small>
         </div>
       </div>
       <p className="eyebrow finance-nav-label">Organizar o mês</p>
       <nav className="finance-nav" aria-label="Finanças do casal">
-        {links.map(({ href, label, icon: Icon }) => (
+        {navigationLinks.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
