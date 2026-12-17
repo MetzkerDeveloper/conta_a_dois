@@ -392,12 +392,20 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await partnerPage
       .getByRole('button', { name: 'Filtrar', exact: true })
       .click();
-    await partnerPage
-      .getByRole('button', { name: 'Excluir Aluguel real', exact: true })
-      .click();
-    await partnerPage
-      .getByRole('button', { name: 'Confirmar exclusão', exact: true })
-      .click();
+    const deleteTrigger = partnerPage.getByRole('button', { name: 'Excluir Aluguel real', exact: true });
+    await deleteTrigger.click();
+    const deleteDialog = partnerPage.getByRole('dialog', { name: 'Excluir esta despesa?' });
+    await expect(deleteDialog).toBeVisible();
+    await partnerPage.keyboard.press('Escape');
+    await expect(deleteDialog).not.toBeVisible();
+    await expect(deleteTrigger).toBeFocused();
+    await deleteTrigger.click();
+    await expect(deleteDialog).toBeVisible();
+    await deleteDialog.getByRole('button', { name: 'Cancelar exclusão' }).click();
+    await expect(deleteDialog).not.toBeVisible();
+    await expect(partnerPage.getByTestId('real-expense-row')).toHaveCount(1);
+    await deleteTrigger.click();
+    await deleteDialog.getByRole('button', { name: 'Confirmar exclusão', exact: true }).click();
     await expect(partnerPage.getByTestId('real-expense-row')).toHaveCount(0);
     await page.reload();
     await expect(page.getByTestId('month-total')).toHaveText(/0,00/);

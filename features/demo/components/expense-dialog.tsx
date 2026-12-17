@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
+import { Dialog } from '@/components/ui/dialog';
+import { useHydrated } from '@/lib/use-hydrated';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, X } from 'lucide-react';
@@ -11,6 +13,7 @@ import { useDemo } from './demo-provider';
 
 export function ExpenseDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const hydrated = useHydrated();
   const { addExpense } = useDemo();
   const {
     register,
@@ -35,14 +38,15 @@ export function ExpenseDialog() {
     <>
       <button
         className="button primary add-expense"
+        type="button"
+        disabled={!hydrated}
         onClick={() => ref.current?.showModal()}
       >
         <Plus size={18} />
         <span>Nova despesa</span>
       </button>
-      <dialog
+      <Dialog
         ref={ref}
-        className="expense-dialog"
         aria-labelledby="expense-title"
       >
         <div className="section-heading">
@@ -146,7 +150,7 @@ export function ExpenseDialog() {
             Adicionar despesa
           </button>
         </form>
-      </dialog>
+      </Dialog>
     </>
   );
 }
