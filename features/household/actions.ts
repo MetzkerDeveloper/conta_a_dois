@@ -110,7 +110,7 @@ export async function acceptInviteAction(
 }
 
 export async function deleteAccountAction(form: FormData): Promise<void> {
-  const actor = await requireUser('/casal/ajustes');
+  const actor = await requireUser('/perfil');
   if (form.get('confirmation') !== 'EXCLUIR')
     throw new Error('Digite EXCLUIR para confirmar.');
 
