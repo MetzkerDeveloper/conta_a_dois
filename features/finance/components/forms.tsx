@@ -240,8 +240,7 @@ export function ExpenseForm({
         name="notes"
         defaultValue={expense?.notes ?? ''}
         maxLength={1000}
-        rows={3}
-      </Textarea>
+        rows={3} />
       <FieldError state={state} name="notes" id="expense-notes" />
       </div>
       <p className="form-note muted">
