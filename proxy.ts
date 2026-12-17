@@ -15,7 +15,10 @@ export function proxy(request: NextRequest) {
   url.search = '';
   url.searchParams.set('month', month);
   url.searchParams.set('target', target);
-  const response = NextResponse.redirect(url);
+  const response = new NextResponse(null, {
+    status: 307,
+    headers: { Location: url.pathname + url.search },
+  });
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }

@@ -19,7 +19,10 @@ export async function GET(request: NextRequest) {
   destination.searchParams.delete('mes');
   const month = monthSchema.safeParse(request.nextUrl.searchParams.get('month'));
   if (month.success) await rememberCompetence(user.id, month.data);
-  const response = NextResponse.redirect(destination);
+  const response = new NextResponse(null, {
+    status: 307,
+    headers: { Location: destination.pathname + destination.search },
+  });
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }
