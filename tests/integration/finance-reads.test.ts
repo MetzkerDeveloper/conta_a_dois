@@ -366,3 +366,23 @@ it('consulta histórico em lote, respeita vigências e não escreve projeções'
     getFinancialHistory(db, randomUUID(), '2026-12', '6'),
   ).rejects.toThrow('Entre no espaço');
 });
+
+it('filtra pagador e vencidas e ordena por valor sem alterar totais', async () => {
+  const f = await fixture(2);
+  await createExpense(db, f.ana, {
+    month: '2026-11', description: 'Conta futura', amount: '5,00',
+    dueDate: '2199-12-31', categoryId: f.category.id,
+    paidByUserId: null, notes: '', creationKey: randomUUID(),
+  });
+  const paid = await getExpenseList(db, f.ana, '2026-11', { payer: f.ana });
+  expect(paid.filteredCount).toBe(1);
+  expect(paid.totalCents).toBe(700);
+  const sorted = await getExpenseList(db, f.ana, '2026-11', { sort: 'amount-desc' });
+  expect(sorted.expenses.map((row) => row.amountCents)).toEqual([500, 100, 100]);
+  const foreign = await fixture(1);
+  expect((await getExpenseList(db, f.ana, '2026-11', { payer: foreign.ana })).filteredCount).toBe(0);
+  const overdue = await getExpenseList(db, f.ana, '2026-11', { status: 'overdue' });
+  expect(overdue.expenses.every((row) => !row.paidByUserId && row.dueDate < overdue.today)).toBe(true);
+  expect(overdue.expenses.some((row) => row.description === 'Conta futura')).toBe(false);
+  expect(overdue.totalCents).toBe(700);
+});

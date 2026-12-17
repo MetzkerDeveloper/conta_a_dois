@@ -15,6 +15,7 @@ import { QuickPayment } from '@/features/finance/components/quick-payment';
 import { DeleteExpense } from '@/features/finance/components/forms';
 import { loadExpenses, type SearchParams } from '@/features/finance/queries';
 import { formatMoney } from '@/lib/money';
+import { isOverdue } from '@/features/finance/expense-list-options';
 
 export default async function ExpensesPage({
   searchParams,
@@ -23,8 +24,8 @@ export default async function ExpensesPage({
 }) {
   const params = await searchParams;
   const data = await loadExpenses(params);
-  const { category, status, search, page } = data.filters;
-  const hasFilters = !!(category || status || search);
+  const { category, status, search, payer, sort, page } = data.filters;
+  const hasFilters = !!(category || status || search || payer);
   const pageLink = (number: number) => {
     const query = new URLSearchParams({
       pagina: String(number),
@@ -32,6 +33,8 @@ export default async function ExpensesPage({
     if (category) query.set('categoria', category);
     if (status) query.set('status', status);
     if (search) query.set('busca', search);
+    if (payer) query.set('pagador', payer);
+    if (sort !== 'due') query.set('ordem', sort);
     return `/casal/despesas?${query}`;
   };
   return (
@@ -72,7 +75,8 @@ export default async function ExpensesPage({
       )}
       <ExpenseFilters
         key={data.month}
-        filters={{ category, status, search }}
+        filters={{ category, status, search, payer, sort }}
+        members={data.members}
         categories={data.displayCategories.map(({ id, name }) => ({ id, name }))}
       />
       {hasFilters && (
@@ -170,12 +174,12 @@ export default async function ExpensesPage({
                   <strong>{formatMoney(expense.amountCents)}</strong>
                   <small
                     className={
-                      expense.paidByUserId ? 'paid-label' : 'pending-label'
+                      expense.paidByUserId ? 'paid-label' : isOverdue(expense.dueDate, expense.paidByUserId, data.today) ? 'pending-label text-danger!' : 'pending-label'
                     }
                   >
                     {expense.paidByUserId
                       ? `Pago por ${data.members.find((member) => member.userId === expense.paidByUserId)?.displayName}`
-                      : 'A pagar'}
+                      : isOverdue(expense.dueDate, expense.paidByUserId, data.today) ? 'Vencida' : 'A pagar'}
                   </small>
                 </div>
                 {!data.period?.closedAt && (
