@@ -166,6 +166,9 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await page.goto('/casal/rendas?mes=2026-11');
     await expect(page).toHaveURL(`${baseURL}/casal/rendas`);
     await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2026-11');
+    await page.reload();
+    await expect(page).toHaveURL(`${baseURL}/casal/rendas`);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2026-11');
     await page
       .getByLabel('Sua renda líquida (R$)', { exact: true })
       .fill('7.000,00');

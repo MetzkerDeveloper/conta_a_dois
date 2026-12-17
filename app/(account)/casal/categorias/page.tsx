@@ -6,7 +6,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const data = await loadSettings(await searchParams);
+  const data = await loadSettings(await searchParams, '/casal/categorias');
   return (
     <>
       <section className="panel account-card">
