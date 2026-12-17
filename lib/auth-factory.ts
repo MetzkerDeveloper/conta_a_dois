@@ -2,7 +2,8 @@ import { betterAuth } from 'better-auth/minimal';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { passkey } from '@better-auth/passkey';
 import { magicLink } from 'better-auth/plugins';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { isRecentSession, IDLE_SECONDS } from './security/idle-session';
 import type { Database } from '@/db';
 import * as schema from '@/db/schema';
 import { authLogger } from './security/session-errors';
@@ -66,6 +67,11 @@ export function createAuth(config: AuthConfig) {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (['/passkey/generate-register-options', '/passkey/verify-registration'].includes(ctx.path)) {
+          const current = await getSessionFromCtx(ctx);
+          if (!current?.user.emailVerified || !isRecentSession(current.session.createdAt))
+            throw new APIError('FORBIDDEN', { message: 'Entre novamente antes de cadastrar uma chave.' });
+        }
         if (ctx.path === '/sign-up/email') {
           const parsed = loginSchema.safeParse(ctx.body);
           if (!parsed.success)
@@ -95,8 +101,8 @@ export function createAuth(config: AuthConfig) {
       }),
     },
     session: {
-      expiresIn: 60 * 60 * 24 * 7,
-      updateAge: 60 * 60 * 24,
+      expiresIn: IDLE_SECONDS,
+      updateAge: IDLE_SECONDS,
       disableSessionRefresh: true,
       freshAge: 60 * 5,
       cookieCache: { enabled: false },

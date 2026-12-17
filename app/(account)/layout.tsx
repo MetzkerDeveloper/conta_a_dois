@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { getSession } from '@/lib/session';
+import { isAuthConfigured } from '@/lib/auth';
+import { SessionActivity } from '@/features/auth/components/session-activity';
 import { ChartNoAxesCombined, UserRound } from 'lucide-react';
 import { ThemePreference } from '@/features/profile/components/theme-preference';
 import { SignOut } from '@/features/auth/components/sign-out';
@@ -11,8 +14,10 @@ export default async function AccountLayout({
 }) {
   // A autorização também é feita em cada página/action; layout não é a fronteira de segurança.
   // A página do convite preserva o retorno após login, então não redirecionar aqui.
+  const current = isAuthConfigured() ? await getSession() : null;
   return (
     <div className="account-layout">
+      {current?.user.emailVerified && <SessionActivity expiresAt={new Date(current.session.expiresAt).toISOString()} />}
       <a className="skip-link" href="#account-main">
         Pular para o conteúdo
       </a>
