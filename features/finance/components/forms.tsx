@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Feedback as UiFeedback } from '@/components/ui/feedback';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { Input, Select, Textarea, FieldLabel, FieldHint } from '@/components/ui/form-controls';
 import { MoneyInput } from './money-input';
 import type { FinanceState } from '../actions';
@@ -292,9 +293,9 @@ export function DeleteExpense({
       >
         <Trash2 size={16} />
       </button>
-      <dialog
+      <Dialog
         ref={ref}
-        className="expense-dialog"
+        onCancel={(event) => { if (pending) event.preventDefault(); }}
         aria-labelledby={`delete-title-${expense.id}`}
       >
         <div className="section-heading">
@@ -325,7 +326,7 @@ export function DeleteExpense({
             {pending ? 'Excluindo…' : 'Confirmar exclusão'}
           </button>
         </form>
-      </dialog>
+      </Dialog>
     </>
   );
 }

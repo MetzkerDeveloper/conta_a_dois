@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Feedback } from '@/components/ui/feedback';
 import {
@@ -172,15 +173,14 @@ export default async function ExpensesPage({
                 </div>
                 <div className="expense-amount">
                   <strong>{formatMoney(expense.amountCents)}</strong>
-                  <small
-                    className={
-                      expense.paidByUserId ? 'paid-label' : isOverdue(expense.dueDate, expense.paidByUserId, data.today) ? 'pending-label text-danger!' : 'pending-label'
-                    }
+                  <Badge
+                    variant={expense.paidByUserId ? 'success' : isOverdue(expense.dueDate, expense.paidByUserId, data.today) ? 'danger' : 'warning'}
+                    className={expense.paidByUserId ? 'paid-label' : 'pending-label'}
                   >
                     {expense.paidByUserId
                       ? `Pago por ${data.members.find((member) => member.userId === expense.paidByUserId)?.displayName}`
                       : isOverdue(expense.dueDate, expense.paidByUserId, data.today) ? 'Vencida' : 'A pagar'}
-                  </small>
+                  </Badge>
                 </div>
                 {!data.period?.closedAt && (
                   <div className="expense-row-actions">
