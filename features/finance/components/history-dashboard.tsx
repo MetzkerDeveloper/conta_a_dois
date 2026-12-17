@@ -18,8 +18,10 @@ import {
   summarizeHistory,
 } from '@/lib/settlement/financial-history';
 import { RefreshFinance } from './navigation';
+import { useHydrated } from '@/lib/use-hydrated';
 
 export function HistoryDashboard({ data }: { data: FinancialHistory }) {
+  const hydrated = useHydrated();
   const [selectedMonth, setSelectedMonth] = useState(data.month);
   const [percent, setPercent] = useState(50);
   const selected =
@@ -192,6 +194,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
               key={row.month}
               type="button"
               className="history-month"
+              disabled={!hydrated}
               aria-pressed={row.month === selected.month}
               onClick={() => setSelectedMonth(row.month)}
               aria-label={`${monthLabel(row.month)}: ${row.started ? (row.outlook ? `renda ${formatMoney(row.outlook.incomeCents)}, despesas ${formatMoney(row.expenseCents)}, sobra ${formatMoney(row.outlook.remainingCents)}` : 'rendas incompletas') : 'sem lançamentos'}`}
@@ -392,7 +395,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
             step="5"
             value={percent}
             onChange={(event) => setPercent(Number(event.target.value))}
-            disabled={!selected.started || !selected.outlook}
+            disabled={!hydrated || !selected.started || !selected.outlook}
           />
           <p className="muted">
             Cenário ilustrativo de seis meses das despesas registradas nesta

@@ -782,7 +782,15 @@ test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado
     await expect(reserve).toContainText('18.000,00');
     await expect(reserve).toContainText('4 meses para chegar');
     const slider = page.getByRole('slider');
+    await expect(slider).toBeEnabled();
+    await expect(slider).toHaveValue('50');
     await slider.focus();
+    await expect(slider).toBeFocused();
+    await slider.press('End');
+    await expect(slider).toHaveValue('100');
+    await expect(reserve).toContainText('36.000,00');
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
     await slider.press('End');
     await expect(reserve).toContainText('36.000,00');
     await page.getByRole('button', { name: /^outubro de 2026:/ }).click();
