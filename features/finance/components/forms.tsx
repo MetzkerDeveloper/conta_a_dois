@@ -214,7 +214,7 @@ export function ExpenseForm({
       <Feedback state={state} />
       <div className="form-actions">
         <Link
-          href={`/casal/despesas?mes=${month}`}
+          href="/casal/despesas"
           className="button secondary"
         >
           Cancelar

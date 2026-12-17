@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { selectCompetence } from '../competence-actions';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { monthLabel, shiftMonth } from '../month';
@@ -29,22 +29,21 @@ export function FinanceHeader({
       </div>
       <div className="month-toolbar">
         {month > '2000-01' && (
-          <Link
-            href={`${path}?mes=${shiftMonth(month, -1)}`}
-            className="icon-button"
-            aria-label="Mês anterior"
-          >
-            <ChevronLeft size={20} />
-          </Link>
+          <form action={selectCompetence.bind(null, path)}>
+            <input type="hidden" name="month" value={shiftMonth(month, -1)} />
+            <button className="icon-button" type="submit" aria-label="Mês anterior">
+              <ChevronLeft size={20} />
+            </button>
+          </form>
         )}
-        <form action={path} method="get" className="month-form">
+        <form action={selectCompetence.bind(null, path)} className="month-form">
           <label htmlFor="selected-month" className="sr-only">
             Competência
           </label>
           <input
             key={month}
             id="selected-month"
-            name="mes"
+            name="month"
             type="month"
             defaultValue={month}
             min="2000-01"
@@ -56,14 +55,18 @@ export function FinanceHeader({
           </Button>
         </form>
         {month < '2199-12' && (
-          <Link
-            href={`${path}?mes=${shiftMonth(month, 1)}`}
-            className="icon-button"
-            aria-label="Próximo mês"
-          >
-            <ChevronRight size={20} />
-          </Link>
+          <form action={selectCompetence.bind(null, path)}>
+            <input type="hidden" name="month" value={shiftMonth(month, 1)} />
+            <button className="icon-button" type="submit" aria-label="Próximo mês">
+              <ChevronRight size={20} />
+            </button>
+          </form>
         )}
+        <form action={selectCompetence.bind(null, path)}>
+          <button className="text-link" name="month" value="current" type="submit">
+            Mês atual
+          </button>
+        </form>
       </div>
     </>
   );

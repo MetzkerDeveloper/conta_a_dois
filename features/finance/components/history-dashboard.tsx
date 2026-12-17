@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { selectCompetence } from '../competence-actions';
 import { useState } from 'react';
 import {
   ChartNoAxesCombined,
@@ -80,12 +80,12 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </div>
         <RefreshFinance />
       </div>
-      <form action="/casal/evolucao" method="get" className="history-filters">
+      <form action={selectCompetence.bind(null, '/casal/evolucao')} className="history-filters">
         <div>
           <label htmlFor="history-end">Até a competência</label>
           <input
             id="history-end"
-            name="mes"
+            name="month"
             type="month"
             defaultValue={data.month}
             min="2000-01"
@@ -158,9 +158,11 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
             Cadastrem as duas rendas e as despesas para acompanhar as sobras.
             Renda zero também pode ser cadastrada.
           </p>
-          <Link href={`/casal/rendas?mes=${data.month}`} className="text-link">
-            Cadastrar rendas
-          </Link>
+          <button className="text-link" type="button" onClick={() => {
+              const form = new FormData();
+              form.set('month', data.month);
+              void selectCompetence('/casal/rendas', form);
+            }}>Cadastrar rendas</button>
         </section>
       )}
       <section
@@ -238,9 +240,11 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
       </section>
       <div className="history-detail-heading" aria-live="polite">
         <h2>{monthLabel(selected.month)}</h2>
-        <Link className="text-link" href={`/casal?mes=${selected.month}`}>
-          Abrir competência
-        </Link>
+        <form action={selectCompetence.bind(null, '/casal')}>
+          <button className="text-link" name="month" value={selected.month} type="submit">
+            Abrir competência
+          </button>
+        </form>
       </div>
       {comparable && (
         <p className="muted history-comparison">
@@ -277,12 +281,11 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         <p className="notice">
           Faltam as rendas dos dois membros para calcular a sobra e simular a
           reserva desta competência.{' '}
-          <Link
-            className="text-link"
-            href={`/casal/rendas?mes=${selected.month}`}
-          >
-            Ver rendas
-          </Link>
+          <button className="text-link" type="button" onClick={() => {
+              const form = new FormData();
+              form.set('month', selected.month);
+              void selectCompetence('/casal/rendas', form);
+            }}>Ver rendas</button>
         </p>
       )}
       <div className="history-details">
@@ -451,9 +454,11 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
               {data.rows.map((row) => (
                 <tr key={row.month}>
                   <th scope="row">
-                    <Link href={`/casal?mes=${row.month}`}>
-                      {monthLabel(row.month)}
-                    </Link>
+                    <form action={selectCompetence.bind(null, '/casal')}>
+                      <button className="text-link" type="submit" name="month" value={row.month}>
+                        {monthLabel(row.month)}
+                      </button>
+                    </form>
                   </th>
                   <td>
                     {row.started && row.outlook

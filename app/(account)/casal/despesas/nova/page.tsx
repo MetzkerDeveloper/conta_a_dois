@@ -22,7 +22,7 @@ export default async function NewExpensePage({
           <p>Este mês está fechado e não aceita novos lançamentos.</p>
           <Link
             className="button secondary auth-submit"
-            href={`/casal/despesas?mes=${data.month}`}
+            href="/casal/despesas"
           >
             Voltar às despesas
           </Link>

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getDb, type Database } from '@/db';
 import { requireUser } from '@/features/household/queries';
 import { currentMonth } from './month';
+import { readCompetence } from './competence';
 import { monthSchema } from './schema';
 import { getMonthlyFinance, MissingHouseholdError } from './service';
 import {
@@ -25,7 +26,7 @@ async function loadForUser<T extends object>(
     const data = await read(
       getDb(),
       user.id,
-      selected.success ? selected.data : currentMonth(),
+      selected.success ? selected.data : ((await readCompetence(user.id)) ?? currentMonth()),
     );
     return { ...data, userId: user.id };
   } catch (error) {

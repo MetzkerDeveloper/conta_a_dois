@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import {
   House,
@@ -28,7 +28,6 @@ const links = [
 ];
 export function FinanceNavigation() {
   const pathname = usePathname();
-  const month = useSearchParams().get('mes');
   return (
     <aside className="finance-sidebar">
       <div className="finance-space">
@@ -46,7 +45,7 @@ export function FinanceNavigation() {
           return (
             <Link
               key={href}
-              href={href + (month ? `?mes=${encodeURIComponent(month)}` : '')}
+              href={href}
               aria-current={active ? 'page' : undefined}
             >
               <Icon size={18} />

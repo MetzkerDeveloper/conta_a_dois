@@ -28,7 +28,6 @@ export default async function ExpensesPage({
   const hasFilters = !!(category || status || search);
   const pageLink = (number: number) => {
     const query = new URLSearchParams({
-      mes: data.month,
       pagina: String(number),
     });
     if (category) query.set('categoria', category);
@@ -46,7 +45,7 @@ export default async function ExpensesPage({
       />
       <div className="finance-toolbar">
         <Link
-          href={`/casal/despesas/recorrentes?mes=${data.month}`}
+          href="/casal/despesas/recorrentes"
           className="button secondary"
         >
           Gerenciar recorrências
@@ -58,7 +57,7 @@ export default async function ExpensesPage({
         {!data.period?.closedAt && (
           <Link
             className="button primary finance-add"
-            href={`/casal/despesas/nova?mes=${data.month}`}
+            href="/casal/despesas/nova"
           >
             <Plus size={17} />
             Lançar despesa
@@ -73,7 +72,6 @@ export default async function ExpensesPage({
         </Feedback>
       )}
       <form method="get" className="expense-filters" action="/casal/despesas">
-        <input type="hidden" name="mes" value={data.month} />
         <div className="expense-search">
           <label htmlFor="expense-search">Buscar despesa</label>
           <div className="search-field">
@@ -122,7 +120,7 @@ export default async function ExpensesPage({
         {hasFilters && (
           <Link
             className="text-link"
-            href={`/casal/despesas?mes=${data.month}`}
+            href="/casal/despesas"
           >
             Limpar filtros
           </Link>
@@ -153,7 +151,7 @@ export default async function ExpensesPage({
             cada conta.{' '}
             <Link
               className="text-link"
-              href={`/casal/rendas?mes=${data.month}`}
+              href="/casal/rendas"
             >
               Ver rendas
             </Link>
@@ -173,7 +171,7 @@ export default async function ExpensesPage({
             {!data.totalCount && !data.period?.closedAt && (
               <Link
                 className="button primary auth-submit"
-                href={`/casal/despesas/nova?mes=${data.month}`}
+                href="/casal/despesas/nova"
               >
                 <Plus size={17} /> Lançar primeira despesa
               </Link>
@@ -181,7 +179,7 @@ export default async function ExpensesPage({
             {data.totalCount > 0 && hasFilters && (
               <Link
                 className="button secondary auth-submit"
-                href={`/casal/despesas?mes=${data.month}`}
+                href="/casal/despesas"
               >
                 Ver todas as despesas
               </Link>
@@ -236,7 +234,7 @@ export default async function ExpensesPage({
                     <Link
                       className="icon-button"
                       aria-label={`Editar ${expense.description}`}
-                      href={`/casal/despesas/${expense.id}/editar?mes=${data.month}`}
+                      href={`/casal/despesas/${expense.id}/editar`}
                     >
                       <Pencil size={16} />
                     </Link>

@@ -186,6 +186,10 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
       }),
     ).toHaveCount(2);
     await page.goto('/casal/rendas?mes=2026-12');
+    await expect(page).toHaveURL(/\/casal\/rendas$/);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2026-12');
+    await page.reload();
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2026-12');
     await expect(
       page.getByLabel('Sua renda líquida (R$)', { exact: true }),
     ).toHaveValue('7000,00');
@@ -232,7 +236,10 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await expect(
       page.getByRole('group', { name: 'Renda extra 2', exact: true }),
     ).toHaveCount(0);
-    await page.goto('/casal/rendas?mes=2027-01');
+    await page.getByLabel('Competência', { exact: true }).fill('2027-01');
+    await page.getByRole('button', { name: 'Ver mês', exact: true }).click();
+    await expect(page).toHaveURL(/\/casal\/rendas$/);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
     await expect(
       page.getByLabel('Sua renda líquida (R$)', { exact: true }),
     ).toHaveValue('7000,00');
@@ -549,7 +556,7 @@ test('busca, filtra e pagina despesas preservando a competência e os totais', a
   await expect(rows).toHaveCount(2);
   await expect(page).toHaveURL(/busca=energia/);
   await expect(page).toHaveURL(/status=pending/);
-  await expect(page).toHaveURL(/mes=2026-11/);
+  await expect(page).not.toHaveURL(/[?&]mes=/);
   await page.reload();
   await expect(rows).toHaveCount(2);
   await expect(page.getByLabel('Buscar despesa')).toHaveValue('energia');
