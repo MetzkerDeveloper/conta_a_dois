@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Feedback } from '@/components/ui/feedback';
@@ -7,10 +6,10 @@ import {
   Pencil,
   Plus,
   ReceiptText,
-  Search,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import { ExpenseFilters } from '@/features/finance/components/expense-filters';
 import { FinanceHeader } from '@/features/finance/components/header';
 import { QuickPayment } from '@/features/finance/components/quick-payment';
 import { DeleteExpense } from '@/features/finance/components/forms';
@@ -71,61 +70,11 @@ export default async function ExpensesPage({
             : 'Despesa salva. O painel foi recalculado.'}
         </Feedback>
       )}
-      <form method="get" className="expense-filters" action="/casal/despesas">
-        <div className="expense-search">
-          <label htmlFor="expense-search">Buscar despesa</label>
-          <div className="search-field">
-            <Search size={17} aria-hidden="true" />
-            <input
-              key={search}
-              id="expense-search"
-              name="busca"
-              type="search"
-              defaultValue={search}
-              placeholder="Descrição ou observações"
-              maxLength={120}
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="category-filter">Categoria</label>
-          <select
-            key={category}
-            id="category-filter"
-            name="categoria"
-            defaultValue={category}
-          >
-            <option value="">Todas as categorias</option>
-            {data.displayCategories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="status-filter">Pagamento</label>
-          <select
-            key={status}
-            id="status-filter"
-            name="status"
-            defaultValue={status}
-          >
-            <option value="">Todos</option>
-            <option value="pending">A pagar</option>
-            <option value="paid">Pagas</option>
-          </select>
-        </div>
-        <Button type="submit">Filtrar</Button>
-        {hasFilters && (
-          <Link
-            className="text-link"
-            href="/casal/despesas"
-          >
-            Limpar filtros
-          </Link>
-        )}
-      </form>
+      <ExpenseFilters
+        key={data.month}
+        filters={{ category, status, search }}
+        categories={data.displayCategories.map(({ id, name }) => ({ id, name }))}
+      />
       {hasFilters && (
         <p className="expense-results mb-3.5 text-[13px] text-muted" role="status">
           {data.filteredCount}{' '}

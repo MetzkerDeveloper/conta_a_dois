@@ -334,6 +334,8 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const moreMenu = partnerPage.getByText('Mais', { exact: true });
+    if (await moreMenu.isVisible()) await moreMenu.click();
     await partnerPage
       .getByRole('link', { name: 'Ajustes', exact: true })
       .click();
@@ -576,7 +578,7 @@ test('busca, filtra e pagina despesas preservando a competência e os totais', a
   await expect(page.getByLabel('Buscar despesa')).toHaveValue('');
   await expect(pagination).toContainText('Página 1 de 3');
   await page.getByLabel('Buscar despesa').fill('despesa inexistente');
-  await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
+  await expect(page).toHaveURL(/busca=despesa\+inexistente/);
   await expect(rows).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'Nenhuma despesa por aqui.' }),

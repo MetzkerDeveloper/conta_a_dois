@@ -95,20 +95,6 @@
   gap: 10px;
   margin-top: 25px;
 }
-.expense-filters {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  margin-bottom: 22px;
-  flex-wrap: wrap;
-}
-.expense-filters label {
-  margin-top: 0;
-}
-.expense-filters > div {
-  flex: 1;
-  min-width: 145px;
-}
 .real-expense-list {
   overflow: hidden;
 }
@@ -242,12 +228,6 @@ textarea {
   .expense-row-actions .icon-button {
     width: 28px;
     height: 30px;
-  }
-  .expense-filters {
-    gap: 10px;
-  }
-  .expense-filters > div {
-    min-width: 120px;
   }
   .form-actions {
     justify-content: space-between;
@@ -1703,12 +1683,6 @@ input[type='range'] {
 .finance-details > .account-card {
   margin: 0;
 }
-.finance-area .expense-filters {
-  background: var(--surface);
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
 .finance-area .expense-description strong,
 .finance-area .expense-amount strong {
   font-size: 14px;
@@ -1943,30 +1917,6 @@ input[type='range'] {
   }
 }
 
-.expense-filters > .expense-search {
-  flex-grow: 2;
-  min-width: 220px;
-}
-.search-field {
-  position: relative;
-}
-.search-field > svg {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-.search-field input {
-  padding-left: 38px;
-}
-@media (max-width: 640px) {
-  .expense-filters > .expense-search {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-}
 
 .real-expense-list
   .expense-rows
