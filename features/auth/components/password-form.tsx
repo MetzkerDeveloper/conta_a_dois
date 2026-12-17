@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useHydrated } from '@/lib/use-hydrated';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,6 +15,7 @@ const schema = z
     message: 'As senhas devem ser iguais.',
   });
 export function PasswordForm({ token }: { token: string }) {
+  const hydrated = useHydrated();
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const {
@@ -50,6 +52,7 @@ export function PasswordForm({ token }: { token: string }) {
       <label htmlFor="new-password">Nova senha</label>
       <input
         id="new-password"
+        disabled={!hydrated}
         type="password"
         autoComplete="new-password"
         {...register('password')}
@@ -62,6 +65,7 @@ export function PasswordForm({ token }: { token: string }) {
       <label htmlFor="confirmation">Repita a senha</label>
       <input
         id="confirmation"
+        disabled={!hydrated}
         type="password"
         autoComplete="new-password"
         {...register('confirmation')}
@@ -76,7 +80,7 @@ export function PasswordForm({ token }: { token: string }) {
           {error}
         </p>
       )}
-      <button type="submit" className="button primary" disabled={isSubmitting}>
+      <button type="submit" className="button primary" disabled={!hydrated || isSubmitting}>
         Salvar senha
       </button>
     </form>
