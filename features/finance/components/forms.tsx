@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { Feedback as UiFeedback } from '@/components/ui/feedback';
 import { Button } from '@/components/ui/button';
+import { Input, Select, Textarea, FieldLabel, FieldHint } from '@/components/ui/form-controls';
+import { MoneyInput } from './money-input';
+import type { FinanceState } from '../actions';
 import { useActionState, useRef } from 'react';
 import { Trash2, X } from 'lucide-react';
 import {
@@ -20,6 +23,13 @@ import { ExtraIncomeFields } from './extra-income-fields';
 
 type Member = MonthlyFinance['members'][number];
 type Expense = MonthlyFinance['expenses'][number];
+function fieldProps(state: FinanceState, name: string, id: string, hint?: string) {
+  const invalid = Boolean(state.fields?.[name]);
+  return { 'aria-invalid': invalid || undefined, 'aria-describedby': [hint, invalid ? `${id}-error` : undefined].filter(Boolean).join(' ') || undefined };
+}
+function FieldError({ state, name, id }: { state: FinanceState; name: string; id: string }) {
+  return state.fields?.[name] ? <p id={`${id}-error`} className="mt-1 text-xs text-danger" role="alert">{state.fields[name]}</p> : null;
+}
 function Feedback({ state }: { state: { error?: string; message?: string } }) {
   return (
     <>
@@ -42,9 +52,10 @@ export function IncomeForm({
   income?: MonthlyFinance['incomes'][number];
   closed: boolean;
 }) {
+  const hydrated = useHydrated();
   const [state, action, pending] = useActionState(saveIncomeAction, {});
   return (
-    <form action={action} className="income-form">
+    <form action={action} className="income-form grid gap-4" aria-busy={pending}>
       <input type="hidden" name="month" value={month} />
       <input type="hidden" name="version" value={income?.version ?? 0} />
       <input
@@ -52,9 +63,11 @@ export function IncomeForm({
         name="expectedAmount"
         value={income?.amountCents ?? ''}
       />
-      <label htmlFor="income-amount">Sua renda líquida (R$)</label>
-      <input
+      <div>
+      <FieldLabel htmlFor="income-amount">Sua renda líquida (R$)</FieldLabel>
+      <MoneyInput
         id="income-amount"
+        {...fieldProps(state, "amount", "income-amount", "income-hint")}
         name="amount"
         inputMode="decimal"
         maxLength={30}
@@ -65,17 +78,20 @@ export function IncomeForm({
         required
         disabled={closed}
       />
-      <p className="form-note muted">
+      <FieldError state={state} name="amount" id="income-amount" />
+      <FieldHint id="income-hint">
         Use o valor depois dos descontos. Se não houve renda, informe 0,00. Só
         você pode alterar sua renda.
-      </p>
+      </FieldHint>
+      </div>
       <ExtraIncomeFields
         entries={income?.extraEntries ?? []}
         month={month}
         disabled={closed || pending}
+        errors={state.fields}
       />
-      <label>
-        <input type="checkbox" name="applyFuture" disabled={closed} /> Usar a
+      <label className="flex! items-start gap-2 text-sm!">
+        <input type="checkbox" name="applyFuture" disabled={closed} className="mt-1 size-4! shrink-0" /> Usar a
         renda líquida também nos próximos meses
       </label>
       <p className="form-note muted">
@@ -87,7 +103,7 @@ export function IncomeForm({
       <Button
         variant="primary"
         type="submit"
-        disabled={pending || closed}
+        disabled={!hydrated || pending || closed}
       >
         {pending ? 'Salvando…' : 'Salvar minha renda'}
       </Button>
@@ -110,12 +126,13 @@ export function ExpenseForm({
   creationKey?: string;
   designatedPayerId: string | null;
 }) {
+  const hydrated = useHydrated();
   const [state, action, pending] = useActionState(
     expense ? updateExpenseAction : createExpenseAction,
     {},
   );
   return (
-    <form action={action} className="real-expense-form">
+    <form action={action} className="real-expense-form grid gap-4" aria-busy={pending}>
       <input type="hidden" name="month" value={month} />
       {expense ? (
         <>
@@ -125,9 +142,10 @@ export function ExpenseForm({
       ) : (
         <input type="hidden" name="creationKey" value={creationKey} />
       )}
-      <label htmlFor="expense-description">Descrição</label>
-      <input
+      <FieldLabel htmlFor="expense-description">Descrição</FieldLabel>
+      <Input
         id="expense-description"
+        {...fieldProps(state, "description", "expense-description")}
         name="description"
         defaultValue={expense?.description}
         minLength={2}
@@ -135,11 +153,13 @@ export function ExpenseForm({
         placeholder="Ex.: compras da semana"
         required
       />
-      <div className="form-grid">
+      <FieldError state={state} name="description" id="expense-description" />
+      <div className="grid min-w-0 gap-4 min-[641px]:grid-cols-2">
         <div>
-          <label htmlFor="expense-amount">Valor (R$)</label>
-          <input
+          <FieldLabel htmlFor="expense-amount">Valor (R$)</FieldLabel>
+      <MoneyInput
             id="expense-amount"
+        {...fieldProps(state, "amount", "expense-amount")}
             name="amount"
             inputMode="decimal"
             maxLength={30}
@@ -147,11 +167,13 @@ export function ExpenseForm({
             placeholder="0,00"
             required
           />
+      <FieldError state={state} name="amount" id="expense-amount" />
         </div>
         <div>
-          <label htmlFor="expense-due">Vencimento</label>
-          <input
+          <FieldLabel htmlFor="expense-due">Vencimento</FieldLabel>
+      <Input
             id="expense-due"
+        {...fieldProps(state, "dueDate", "expense-due")}
             name="dueDate"
             type="date"
             min="2000-01-01"
@@ -159,11 +181,13 @@ export function ExpenseForm({
             defaultValue={expense?.dueDate ?? `${month}-25`}
             required
           />
+      <FieldError state={state} name="dueDate" id="expense-due" />
         </div>
       </div>
-      <label htmlFor="expense-category">Categoria</label>
-      <select
+      <FieldLabel htmlFor="expense-category">Categoria</FieldLabel>
+      <Select
         id="expense-category"
+        {...fieldProps(state, "categoryId", "expense-category")}
         name="categoryId"
         defaultValue={
           expense?.categoryId ??
@@ -177,10 +201,12 @@ export function ExpenseForm({
             {!category.active ? ' (arquivada)' : ''}
           </option>
         ))}
-      </select>
-      <label htmlFor="expense-payer">Quem pagou?</label>
-      <select
+      </Select>
+      <FieldError state={state} name="categoryId" id="expense-category" />
+      <FieldLabel htmlFor="expense-payer">Quem pagou?</FieldLabel>
+      <Select
         id="expense-payer"
+        {...fieldProps(state, "paidByUserId", "expense-payer")}
         name="paidByUserId"
         defaultValue={
           expense ? (expense.paidByUserId ?? '') : (designatedPayerId ?? '')
@@ -192,27 +218,30 @@ export function ExpenseForm({
             {member.displayName}
           </option>
         ))}
-      </select>
+      </Select>
+      <FieldError state={state} name="paidByUserId" id="expense-payer" />
       {!expense && designatedPayerId && (
         <p className="form-note muted">
           O pagador responsável foi selecionado. Se a conta ainda não foi paga,
           mude para “Ainda não foi paga”.
         </p>
       )}
-      <label htmlFor="expense-notes">Observações (opcional)</label>
-      <textarea
+      <FieldLabel htmlFor="expense-notes">Observações (opcional)</FieldLabel>
+      <Textarea
         id="expense-notes"
+        {...fieldProps(state, "notes", "expense-notes")}
         name="notes"
         defaultValue={expense?.notes ?? ''}
         maxLength={1000}
         rows={3}
-      />
+      </Textarea>
+      <FieldError state={state} name="notes" id="expense-notes" />
       <p className="form-note muted">
         Esta despesa entra na competência de {monthLabel(month)}, mesmo que o
         vencimento seja em outro mês.
       </p>
       <Feedback state={state} />
-      <div className="form-actions">
+      <div className="flex flex-wrap items-center justify-end gap-3 max-[640px]:flex-col-reverse max-[640px]:items-stretch">
         <Link
           href="/casal/despesas"
           className="button secondary"
@@ -222,7 +251,7 @@ export function ExpenseForm({
         <Button
           type="submit"
           variant="primary"
-          disabled={pending || categories.length === 0}
+          disabled={!hydrated || pending || categories.length === 0}
         >
           {pending
             ? 'Salvando…'
