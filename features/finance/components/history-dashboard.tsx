@@ -158,11 +158,11 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
             Cadastrem as duas rendas e as despesas para acompanhar as sobras.
             Renda zero também pode ser cadastrada.
           </p>
-          <button className="text-link" type="button" onClick={() => {
-              const form = new FormData();
-              form.set('month', data.month);
-              void selectCompetence('/casal/rendas', form);
-            }}>Cadastrar rendas</button>
+          <form action={selectCompetence.bind(null, '/casal/rendas')}>
+            <button className="text-link" name="month" value={data.month} type="submit">
+              Cadastrar rendas
+            </button>
+          </form>
         </section>
       )}
       <section
@@ -278,15 +278,15 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </p>
       )}
       {!selected.outlook && (
-        <p className="notice">
-          Faltam as rendas dos dois membros para calcular a sobra e simular a
-          reserva desta competência.{' '}
-          <button className="text-link" type="button" onClick={() => {
-              const form = new FormData();
-              form.set('month', selected.month);
-              void selectCompetence('/casal/rendas', form);
-            }}>Ver rendas</button>
-        </p>
+        <form className="notice" action={selectCompetence.bind(null, '/casal/rendas')}>
+          <p>
+            Faltam as rendas dos dois membros para calcular a sobra e simular a
+            reserva desta competência.{' '}
+            <button className="text-link" name="month" value={selected.month} type="submit">
+              Ver rendas
+            </button>
+          </p>
+        </form>
       )}
       <div className="history-details">
         <section className="panel account-card">

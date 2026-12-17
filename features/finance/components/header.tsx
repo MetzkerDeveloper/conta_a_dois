@@ -27,7 +27,7 @@ export function FinanceHeader({
         </div>
         <RefreshFinance />
       </div>
-      <div className="month-toolbar">
+      <div className="month-toolbar max-[640px]:flex-wrap">
         {month > '2000-01' && (
           <form action={selectCompetence.bind(null, path)}>
             <input type="hidden" name="month" value={shiftMonth(month, -1)} />
@@ -62,8 +62,8 @@ export function FinanceHeader({
             </button>
           </form>
         )}
-        <form action={selectCompetence.bind(null, path)}>
-          <button className="text-link" name="month" value="current" type="submit">
+        <form action={selectCompetence.bind(null, path)} className="max-[640px]:flex max-[640px]:basis-full max-[640px]:justify-end">
+          <button className="text-link min-h-11 whitespace-nowrap px-2" name="month" value="current" type="submit">
             Mês atual
           </button>
         </form>

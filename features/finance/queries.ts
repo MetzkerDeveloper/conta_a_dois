@@ -26,7 +26,9 @@ async function loadForUser<T extends object>(
     const data = await read(
       getDb(),
       user.id,
-      selected.success ? selected.data : ((await readCompetence(user.id)) ?? currentMonth()),
+      selected.success
+        ? selected.data
+        : ((await readCompetence(user.id)) ?? currentMonth()),
     );
     return { ...data, userId: user.id };
   } catch (error) {
@@ -55,7 +57,7 @@ export function loadRecurring(params: SearchParams) {
 }
 export function loadExpenseEditor(params: SearchParams, id?: string) {
   return loadForUser(params, (db, userId, month) =>
-    getExpenseEditor(db, userId, month, id),
+    getExpenseEditor(db, userId, month, id, Boolean(id)),
   );
 }
 export function loadExpenses(params: SearchParams) {

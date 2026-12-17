@@ -248,6 +248,12 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
         exact: true,
       }),
     ).toBeVisible();
+    const financeNav = page.getByRole('navigation', { name: 'Finanças do casal' });
+    await financeNav.getByRole('link', { name: 'Painel', exact: true }).click();
+    await expect(page).toHaveURL(/\/casal$/);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
+    await page.reload();
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
     await page.goto('/casal?mes=2026-11');
     await page
       .getByRole('link', { name: 'Lançar despesa', exact: true })
@@ -644,7 +650,9 @@ test('confirma pagamento pela lista sem perder filtros e atualiza ao voltar à a
     ),
   ).toBe(true);
   // Uma atualização externa não pode apagar uma edição ainda não enviada.
-  await page.goto(`/casal/despesas/${first.id}/editar?mes=2026-11`);
+  await page.goto('/casal/despesas?mes=2026-12');
+  await page.goto(`/casal/despesas/${first.id}/editar`);
+  await expect(page.locator('input[name="month"]')).toHaveValue('2026-11');
   await page
     .getByLabel('Descrição', { exact: true })
     .fill('Minha edição não salva');

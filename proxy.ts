@@ -15,7 +15,9 @@ export function proxy(request: NextRequest) {
   url.search = '';
   url.searchParams.set('month', month);
   url.searchParams.set('target', target);
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+  response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }
 
 export const config = { matcher: '/casal/:path*' };

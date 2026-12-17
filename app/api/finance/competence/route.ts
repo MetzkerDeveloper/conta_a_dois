@@ -6,10 +6,16 @@ import { rememberCompetence } from '@/features/finance/competence';
 export async function GET(request: NextRequest) {
   const user = await requireUser();
   const target = request.nextUrl.searchParams.get('target') ?? '/casal';
-  const url = new URL(target, request.nextUrl.origin);
-  const safe = url.origin === request.nextUrl.origin &&
-    (url.pathname === '/casal' || url.pathname.startsWith('/casal/'));
-  const destination = safe ? url : new URL('/casal', request.nextUrl.origin);
+  let destination = new URL('/casal', request.nextUrl.origin);
+  try {
+    const url = new URL(target, request.nextUrl.origin);
+    if (url.origin === request.nextUrl.origin &&
+      (url.pathname === '/casal' || url.pathname.startsWith('/casal/'))) {
+      destination = url;
+    }
+  } catch {
+    // Invalid legacy links return to the finance dashboard.
+  }
   destination.searchParams.delete('mes');
   const month = monthSchema.safeParse(request.nextUrl.searchParams.get('month'));
   if (month.success) await rememberCompetence(user.id, month.data);
