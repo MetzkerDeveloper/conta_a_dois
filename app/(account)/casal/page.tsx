@@ -3,12 +3,10 @@ import {
   ArrowUpRight,
   CalendarDays,
   Plus,
-  ReceiptText,
-  CircleCheck,
-  Clock3,
-  Wallet,
   ArrowLeftRight,
 } from 'lucide-react';
+import { DashboardOverview } from '@/features/finance/components/dashboard-overview';
+import { summarizeCategories } from '@/features/finance/dashboard-summary';
 import { InviteCard } from '@/features/household/components/invite-card';
 import { FinanceHeader } from '@/features/finance/components/header';
 import { loadFinance, type SearchParams } from '@/features/finance/queries';
@@ -61,53 +59,18 @@ export default async function HouseholdPage({
           </Link>
         )}
       </div>
-      <div className="summary-grid finance-summary">
-        <section className="panel stat">
-          <span className="stat-label">
-            <Wallet size={18} />
-            Renda do casal
-          </span>
-          <strong data-testid="household-income-total">
-            {formatMoney(data.incomeTotalCents)}
-          </strong>
-          <small>
-            {incomesComplete
-              ? 'As duas rendas disponíveis no mês'
-              : `Total parcial · ${data.incomes.length} de 2 rendas cadastradas`}
-          </small>
-          {!incomesComplete && (
-            <Link className="text-link" href="/casal/rendas">
-              Cadastrar rendas
-            </Link>
-          )}
-        </section>
-        <section className="panel stat">
-          <span className="stat-label">
-            <ReceiptText size={18} />
-            Despesas do mês
-          </span>
-          <strong data-testid="month-total">
-            {formatMoney(data.totalCents)}
-          </strong>
-          <small>Todos os lançamentos da competência</small>
-        </section>
-        <section className="panel stat">
-          <span className="stat-label">
-            <CircleCheck size={18} />
-            Já foi pago
-          </span>
-          <strong>{formatMoney(data.totalCents - data.unpaidCents)}</strong>
-          <small>Pagamentos feitos por vocês</small>
-        </section>
-        <section className="panel stat">
-          <span className="stat-label">
-            <Clock3 size={18} />
-            Ainda falta pagar
-          </span>
-          <strong>{formatMoney(data.unpaidCents)}</strong>
-          <small>Contas sem pagador confirmado</small>
-        </section>
-      </div>
+      <DashboardOverview
+        incomeCents={data.incomeTotalCents}
+        expenseCents={data.totalCents}
+        unpaidCents={data.unpaidCents}
+        incomesComplete={incomesComplete}
+        categories={summarizeCategories(data.expenses, data.displayCategories)}
+        shares={result ? members.map((member) => ({
+          id: member.userId,
+          label: member.displayName,
+          cents: result.shares[member.userId]!,
+        })) : null}
+      />
       {(capacitySuggestion || redistributionEnabled) &&
         !data.period?.closedAt && (
           <section
@@ -368,6 +331,7 @@ export default async function HouseholdPage({
             <ul className="real-upcoming">
               {data.expenses
                 .filter((expense) => !expense.paidByUserId)
+                .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id))
                 .slice(0, 5)
                 .map((expense) => (
                   <li key={expense.id}>
