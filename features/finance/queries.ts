@@ -72,6 +72,8 @@ export function loadExpenses(params: SearchParams) {
       status: params.status,
       search: params.busca,
       page: params.pagina,
+      payer: params.pagador,
+      sort: params.ordem,
     }),
   );
 }

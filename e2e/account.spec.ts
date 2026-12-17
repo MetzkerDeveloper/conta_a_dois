@@ -569,6 +569,7 @@ test('busca, filtra e pagina despesas preservando a competência e os totais', a
   await expect(pagination).toContainText('Página 3 de 3');
   await page.getByLabel('Buscar despesa').fill('energia');
   await page.getByLabel('Pagamento', { exact: true }).selectOption('pending');
+  await page.getByRole('button', { name: 'Filtros', exact: true }).click();
   await page.getByLabel('Categoria', { exact: true }).selectOption(categoryId);
   await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
   await expect(rows).toHaveCount(25);
@@ -594,6 +595,12 @@ test('busca, filtra e pagina despesas preservando a competência e os totais', a
   await expect(rows).toHaveCount(25);
   await expect(page.getByLabel('Buscar despesa')).toHaveValue('');
   await expect(pagination).toContainText('Página 1 de 3');
+  await page.getByLabel('Ordenar por').selectOption('amount-desc');
+  await expect(page).toHaveURL(/ordem=amount-desc/);
+  await pagination.getByRole('link', { name: 'Próxima' }).click();
+  await expect(page).toHaveURL(/ordem=amount-desc/);
+  await page.getByRole('link', { name: 'Limpar filtros', exact: true }).click();
+  await expect(page).toHaveURL(`${baseURL}/casal/despesas`);
   await page.getByLabel('Buscar despesa').fill('despesa inexistente');
   await expect(page).toHaveURL(/busca=despesa\+inexistente/);
   await expect(rows).toHaveCount(0);
