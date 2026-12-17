@@ -53,7 +53,7 @@ export function loadSettings(
   params: SearchParams,
   path: '/casal/ajustes' | '/casal/categorias' = '/casal/ajustes',
 ) {
-  return loadForUser(path, params, getFinanceSettings);
+  return loadForUser(path, params, (db, userId, month) => getFinanceSettings(db, userId, month, path === '/casal/categorias'));
 }
 export function loadRecurring(params: SearchParams) {
   return loadForUser('/casal/despesas/recorrentes', params, getFinanceRecurring);

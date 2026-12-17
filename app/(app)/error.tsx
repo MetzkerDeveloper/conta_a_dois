@@ -1,15 +1,18 @@
 'use client';
 
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
-    <section className="panel empty-state">
+    <Card className="grid gap-4 p-6 text-center" role="alert">
       <h1>Não foi possível abrir esta tela.</h1>
       <p>
-        Tente carregar novamente. Seus dados de demonstração ficam nesta aba.
+        Tente novamente. Recarregar a página restaura os dados fictícios.
       </p>
-      <button className="button primary" onClick={reset}>
+      <Button variant="primary" onClick={reset}>
         Tentar novamente
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }

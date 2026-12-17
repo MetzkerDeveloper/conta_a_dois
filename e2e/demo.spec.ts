@@ -92,3 +92,19 @@ test('gerencia categorias e simula repasses sem conectar conta', async ({page})=
   await page.getByRole('link',{name:'Painel',exact:true}).click();
   await expect(page.locator('.transfer-value')).toContainText('1.000,00');
 });
+
+test('mantém menu de tema dentro da tela estreita e permite fechar pelo teclado', async ({page}) => {
+  await page.setViewportSize({width:320,height:800});
+  await page.goto('/');
+  const trigger = page.getByRole('button',{name:'Alterar tema'});
+  await trigger.click();
+  const panel = page.getByRole('group',{name:'Aparência'});
+  await expect(panel).toBeVisible();
+  const bounds = await panel.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(320);
+  await page.keyboard.press('Escape');
+  await expect(panel).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
