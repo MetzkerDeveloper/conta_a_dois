@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 
 /** Confere os valores atuais para preservar inclusive campos ainda não enviados. */
 function hasUnsavedFields() {
+  if (document.querySelector('main dialog[open], main form[aria-busy="true"]')) return true;
+  if (document.activeElement?.closest('main form')) return true;
   for (const field of document.querySelectorAll<
     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
   >('main form input, main form textarea, main form select')) {
@@ -43,7 +45,6 @@ export function AutoRefreshFinance() {
     let lastRefresh = -Infinity;
     const resume = () => {
       if (document.visibilityState !== 'visible') {
-        lastRefresh = -Infinity;
         return;
       }
       if (!navigator.onLine) return;
@@ -58,13 +59,9 @@ export function AutoRefreshFinance() {
       startTransition(() => router.refresh());
     };
     const editing = () => setPaused(null);
-    const away = () => {
-      lastRefresh = -Infinity;
-    };
     const restored = (event: PageTransitionEvent) => {
       if (event.persisted) resume();
     };
-    window.addEventListener('blur', away);
     window.addEventListener('focus', resume);
     window.addEventListener('online', resume);
     window.addEventListener('pageshow', restored);
@@ -73,7 +70,6 @@ export function AutoRefreshFinance() {
     document.addEventListener('change', editing);
     document.addEventListener('submit', editing);
     return () => {
-      window.removeEventListener('blur', away);
       window.removeEventListener('focus', resume);
       window.removeEventListener('online', resume);
       window.removeEventListener('pageshow', restored);
