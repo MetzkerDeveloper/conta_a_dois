@@ -60,6 +60,7 @@ it('entrega o link ao provedor sem registrar o conteúdo em logs', async () => {
     expect.objectContaining({
       to: data.email,
       text: expect.stringContaining(data.url),
+      html: expect.stringContaining('background-color:#2455d6'),
     }),
   );
   expect(log).not.toHaveBeenCalled();
@@ -89,7 +90,12 @@ it.each(['password', 'verification'] as const)(
     const html = send.mock.calls[0]![0].html as string;
     expect(html).toContain('<!doctype html>');
     expect(html).toContain('contas a dois');
-    expect(html).toContain('background-color:#286351');
+    expect(html).toContain('background-color:#2455d6');
+    expect(html).toContain('background-color:#f6f7fb');
+    expect(html).toContain('border:1px solid #dfe5ef');
+    expect(html).toContain('color:#172033');
+    expect(html).toContain('color:#53647b');
+    expect(html).not.toMatch(/#(?:286351|f3f6f4|202c2c|dcebe3|e1e9e4|50615a|657274|87938e)/i);
     expect(html).toContain('max-width:560px');
     expect(html).toContain('10 minutos');
     expect(html).toContain('token=teste&amp;next=&quot;seguro&quot;');
