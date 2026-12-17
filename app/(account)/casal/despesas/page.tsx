@@ -1,12 +1,15 @@
 import Link from 'next/link';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Feedback } from '@/components/ui/feedback';
 import {
   Pencil,
   Plus,
   ReceiptText,
-  Search,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import { ExpenseFilters } from '@/features/finance/components/expense-filters';
 import { FinanceHeader } from '@/features/finance/components/header';
 import { QuickPayment } from '@/features/finance/components/quick-payment';
 import { DeleteExpense } from '@/features/finance/components/forms';
@@ -24,7 +27,6 @@ export default async function ExpensesPage({
   const hasFilters = !!(category || status || search);
   const pageLink = (number: number) => {
     const query = new URLSearchParams({
-      mes: data.month,
       pagina: String(number),
     });
     if (category) query.set('categoria', category);
@@ -42,7 +44,7 @@ export default async function ExpensesPage({
       />
       <div className="finance-toolbar">
         <Link
-          href={`/casal/despesas/recorrentes?mes=${data.month}`}
+          href="/casal/despesas/recorrentes"
           className="button secondary"
         >
           Gerenciar recorrências
@@ -54,7 +56,7 @@ export default async function ExpensesPage({
         {!data.period?.closedAt && (
           <Link
             className="button primary finance-add"
-            href={`/casal/despesas/nova?mes=${data.month}`}
+            href="/casal/despesas/nova"
           >
             <Plus size={17} />
             Lançar despesa
@@ -62,70 +64,17 @@ export default async function ExpensesPage({
         )}
       </div>
       {(params.salva === '1' || params.excluida === '1') && (
-        <p className="notice" role="status">
+        <Feedback variant="success">
           {params.excluida === '1'
             ? 'Despesa excluída. O painel foi recalculado.'
             : 'Despesa salva. O painel foi recalculado.'}
-        </p>
+        </Feedback>
       )}
-      <form method="get" className="expense-filters" action="/casal/despesas">
-        <input type="hidden" name="mes" value={data.month} />
-        <div className="expense-search">
-          <label htmlFor="expense-search">Buscar despesa</label>
-          <div className="search-field">
-            <Search size={17} aria-hidden="true" />
-            <input
-              key={search}
-              id="expense-search"
-              name="busca"
-              type="search"
-              defaultValue={search}
-              placeholder="Descrição ou observações"
-              maxLength={120}
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="category-filter">Categoria</label>
-          <select
-            key={category}
-            id="category-filter"
-            name="categoria"
-            defaultValue={category}
-          >
-            <option value="">Todas as categorias</option>
-            {data.displayCategories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="status-filter">Pagamento</label>
-          <select
-            key={status}
-            id="status-filter"
-            name="status"
-            defaultValue={status}
-          >
-            <option value="">Todos</option>
-            <option value="pending">A pagar</option>
-            <option value="paid">Pagas</option>
-          </select>
-        </div>
-        <button type="submit" className="button secondary">
-          Filtrar
-        </button>
-        {hasFilters && (
-          <Link
-            className="text-link"
-            href={`/casal/despesas?mes=${data.month}`}
-          >
-            Limpar filtros
-          </Link>
-        )}
-      </form>
+      <ExpenseFilters
+        key={data.month}
+        filters={{ category, status, search }}
+        categories={data.displayCategories.map(({ id, name }) => ({ id, name }))}
+      />
       {hasFilters && (
         <p className="expense-results mb-3.5 text-[13px] text-muted" role="status">
           {data.filteredCount}{' '}
@@ -151,26 +100,27 @@ export default async function ExpensesPage({
             cada conta.{' '}
             <Link
               className="text-link"
-              href={`/casal/rendas?mes=${data.month}`}
+              href="/casal/rendas"
             >
               Ver rendas
             </Link>
           </p>
         )}
-      <section className="panel real-expense-list">
+      <Card className="panel real-expense-list">
         {data.expenses.length === 0 ? (
-          <div className="empty-state">
-            <ReceiptText size={28} />
-            <h2>Nenhuma despesa por aqui.</h2>
-            <p>
-              {data.totalCount
+          <EmptyState
+            icon={<ReceiptText size={28} />}
+            title="Nenhuma despesa por aqui."
+            description={
+              data.totalCount
                 ? 'Tente outra busca, categoria ou estado de pagamento.'
-                : 'Lance a primeira conta para começar a acompanhar este mês.'}
-            </p>
+                : 'Lance a primeira conta para começar a acompanhar este mês.'
+            }
+          >
             {!data.totalCount && !data.period?.closedAt && (
               <Link
                 className="button primary auth-submit"
-                href={`/casal/despesas/nova?mes=${data.month}`}
+                href="/casal/despesas/nova"
               >
                 <Plus size={17} /> Lançar primeira despesa
               </Link>
@@ -178,12 +128,12 @@ export default async function ExpensesPage({
             {data.totalCount > 0 && hasFilters && (
               <Link
                 className="button secondary auth-submit"
-                href={`/casal/despesas?mes=${data.month}`}
+                href="/casal/despesas"
               >
                 Ver todas as despesas
               </Link>
             )}
-          </div>
+          </EmptyState>
         ) : (
           <ul className="expense-rows">
             {data.expenses.map((expense) => (
@@ -233,7 +183,7 @@ export default async function ExpensesPage({
                     <Link
                       className="icon-button"
                       aria-label={`Editar ${expense.description}`}
-                      href={`/casal/despesas/${expense.id}/editar?mes=${data.month}`}
+                      href={`/casal/despesas/${expense.id}/editar`}
                     >
                       <Pencil size={16} />
                     </Link>
@@ -252,7 +202,7 @@ export default async function ExpensesPage({
             ))}
           </ul>
         )}
-      </section>
+      </Card>
       {data.filteredCount > 0 && (
         <nav className="expense-pagination mt-5 flex flex-wrap items-center justify-between gap-2.5" aria-label="Paginação de despesas">
           <p className="muted text-xs">

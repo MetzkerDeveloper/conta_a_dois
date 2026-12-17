@@ -54,7 +54,7 @@ export default async function HouseholdPage({
         {!data.period?.closedAt && (
           <Link
             className="button primary finance-add"
-            href={`/casal/despesas/nova?mes=${month}`}
+            href="/casal/despesas/nova"
           >
             <Plus size={17} />
             Lançar despesa
@@ -76,7 +76,7 @@ export default async function HouseholdPage({
               : `Total parcial · ${data.incomes.length} de 2 rendas cadastradas`}
           </small>
           {!incomesComplete && (
-            <Link className="text-link" href={`/casal/rendas?mes=${month}`}>
+            <Link className="text-link" href="/casal/rendas">
               Cadastrar rendas
             </Link>
           )}
@@ -217,7 +217,7 @@ export default async function HouseholdPage({
             </p>
             <Link
               className="button secondary auth-submit"
-              href={`/casal/rendas?mes=${month}`}
+              href="/casal/rendas"
             >
               Ver rendas do mês
             </Link>
@@ -272,7 +272,7 @@ export default async function HouseholdPage({
               </p>
             )}
             <Link
-              href={`/casal/repasses?mes=${month}`}
+              href="/casal/repasses"
               className="button secondary auth-submit"
             >
               Ver e registrar repasses
@@ -334,7 +334,7 @@ export default async function HouseholdPage({
         <section className="panel account-card">
           <div className="section-heading">
             <h2>O combinado deste mês</h2>
-            <Link className="text-link" href={`/casal/ajustes?mes=${month}`}>
+            <Link className="text-link" href="/casal/ajustes">
               Ver ajustes
             </Link>
           </div>
@@ -360,7 +360,7 @@ export default async function HouseholdPage({
         <section className="panel account-card">
           <div className="section-heading">
             <h2>Próximas contas a pagar</h2>
-            <Link href={`/casal/despesas?mes=${month}`} className="text-link">
+            <Link href="/casal/despesas" className="text-link">
               Ver despesas
             </Link>
           </div>
@@ -372,7 +372,7 @@ export default async function HouseholdPage({
                 .map((expense) => (
                   <li key={expense.id}>
                     <Link
-                      href={`/casal/despesas/${expense.id}/editar?mes=${month}`}
+                      href={`/casal/despesas/${expense.id}/editar`}
                     >
                       <span>
                         {expense.description}

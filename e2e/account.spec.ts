@@ -186,6 +186,10 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
       }),
     ).toHaveCount(2);
     await page.goto('/casal/rendas?mes=2026-12');
+    await expect(page).toHaveURL(/\/casal\/rendas$/);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2026-12');
+    await page.reload();
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2026-12');
     await expect(
       page.getByLabel('Sua renda líquida (R$)', { exact: true }),
     ).toHaveValue('7000,00');
@@ -232,7 +236,10 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await expect(
       page.getByRole('group', { name: 'Renda extra 2', exact: true }),
     ).toHaveCount(0);
-    await page.goto('/casal/rendas?mes=2027-01');
+    await page.getByLabel('Competência', { exact: true }).fill('2027-01');
+    await page.getByRole('button', { name: 'Ver mês', exact: true }).click();
+    await expect(page).toHaveURL(/\/casal\/rendas$/);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
     await expect(
       page.getByLabel('Sua renda líquida (R$)', { exact: true }),
     ).toHaveValue('7000,00');
@@ -241,6 +248,12 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
         exact: true,
       }),
     ).toBeVisible();
+    const financeNav = page.getByRole('navigation', { name: 'Finanças do casal' });
+    await financeNav.getByRole('link', { name: 'Painel', exact: true }).click();
+    await expect(page).toHaveURL(/\/casal$/);
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
+    await page.reload();
+    await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
     await page.goto('/casal?mes=2026-11');
     await page
       .getByRole('link', { name: 'Lançar despesa', exact: true })
@@ -321,6 +334,8 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const moreMenu = partnerPage.getByText('Mais', { exact: true });
+    if (await moreMenu.isVisible()) await moreMenu.click();
     await partnerPage
       .getByRole('link', { name: 'Ajustes', exact: true })
       .click();
@@ -549,7 +564,7 @@ test('busca, filtra e pagina despesas preservando a competência e os totais', a
   await expect(rows).toHaveCount(2);
   await expect(page).toHaveURL(/busca=energia/);
   await expect(page).toHaveURL(/status=pending/);
-  await expect(page).toHaveURL(/mes=2026-11/);
+  await expect(page).not.toHaveURL(/[?&]mes=/);
   await page.reload();
   await expect(rows).toHaveCount(2);
   await expect(page.getByLabel('Buscar despesa')).toHaveValue('energia');
@@ -563,7 +578,7 @@ test('busca, filtra e pagina despesas preservando a competência e os totais', a
   await expect(page.getByLabel('Buscar despesa')).toHaveValue('');
   await expect(pagination).toContainText('Página 1 de 3');
   await page.getByLabel('Buscar despesa').fill('despesa inexistente');
-  await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
+  await expect(page).toHaveURL(/busca=despesa\+inexistente/);
   await expect(rows).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'Nenhuma despesa por aqui.' }),
@@ -637,7 +652,9 @@ test('confirma pagamento pela lista sem perder filtros e atualiza ao voltar à a
     ),
   ).toBe(true);
   // Uma atualização externa não pode apagar uma edição ainda não enviada.
-  await page.goto(`/casal/despesas/${first.id}/editar?mes=2026-11`);
+  await page.goto('/casal/despesas?mes=2026-12');
+  await page.goto(`/casal/despesas/${first.id}/editar`);
+  await expect(page.locator('input[name="month"]')).toHaveValue('2026-11');
   await page
     .getByLabel('Descrição', { exact: true })
     .fill('Minha edição não salva');
