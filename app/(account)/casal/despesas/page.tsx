@@ -127,7 +127,7 @@ export default async function ExpensesPage({
         )}
       </form>
       {hasFilters && (
-        <p className="expense-results" role="status">
+        <p className="expense-results mb-3.5 text-[13px] text-muted" role="status">
           {data.filteredCount}{' '}
           {data.filteredCount === 1
             ? 'despesa encontrada'
@@ -213,7 +213,7 @@ export default async function ExpensesPage({
                       </small>
                     )}
                   {expense.notes && (
-                    <p className="expense-note">{expense.notes}</p>
+                    <p className="expense-note mt-1.5 text-[11px] whitespace-pre-wrap [overflow-wrap:anywhere] text-muted">{expense.notes}</p>
                   )}
                 </div>
                 <div className="expense-amount">
@@ -254,20 +254,20 @@ export default async function ExpensesPage({
         )}
       </section>
       {data.filteredCount > 0 && (
-        <nav className="expense-pagination" aria-label="Paginação de despesas">
-          <p className="muted">
+        <nav className="expense-pagination mt-5 flex flex-wrap items-center justify-between gap-2.5" aria-label="Paginação de despesas">
+          <p className="muted text-xs">
             Mostrando {(page - 1) * data.pageSize + 1}–
             {Math.min(page * data.pageSize, data.filteredCount)} de{' '}
             {data.filteredCount} · Página {page} de {data.pageCount}
           </p>
-          <div>
+          <div className="flex items-center gap-2.5 max-[640px]:w-full max-[640px]:justify-between">
             {page > 1 ? (
               <Link className="button secondary" href={pageLink(page - 1)}>
                 <ChevronLeft size={17} />
                 Anterior
               </Link>
             ) : (
-              <span className="button secondary" aria-disabled="true">
+              <span className="button secondary opacity-50" aria-disabled="true">
                 <ChevronLeft size={17} />
                 Anterior
               </span>
@@ -278,7 +278,7 @@ export default async function ExpensesPage({
                 <ChevronRight size={17} />
               </Link>
             ) : (
-              <span className="button secondary" aria-disabled="true">
+              <span className="button secondary opacity-50" aria-disabled="true">
                 Próxima
                 <ChevronRight size={17} />
               </span>
