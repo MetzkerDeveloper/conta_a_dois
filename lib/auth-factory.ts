@@ -100,6 +100,13 @@ export function createAuth(config: AuthConfig) {
         ctx.body.email = parsed.data.email;
       }),
     },
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (value) => ({ data: { ...value, expiresAt: new Date(Date.now() + IDLE_SECONDS * 1000) } }),
+        },
+      },
+    },
     session: {
       expiresIn: IDLE_SECONDS,
       updateAge: IDLE_SECONDS,

@@ -64,6 +64,13 @@
       "when": 1797546461981,
       "tag": "0008_fat_chimera",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797546461982,
+      "tag": "0009_limit_legacy_sessions",
+      "breakpoints": true
     }
   ]
 }

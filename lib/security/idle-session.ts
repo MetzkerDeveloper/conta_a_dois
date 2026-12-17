@@ -16,11 +16,12 @@ export function isRecentSession(createdAt: Date, now = Date.now()) {
 export async function touchSession(db: Database, id: string, userId: string) {
   const [updated] = await db.update(session)
     .set({
-      expiresAt: sql`LEAST(GREATEST(${session.expiresAt}, now() + interval '1 hour'), now() + interval '1 hour')`,
+      expiresAt: sql`now() + interval '1 hour'`,
       updatedAt: sql`now()`,
     })
     .where(and(eq(session.id, id), eq(session.userId, userId),
-      gt(session.expiresAt, sql`now()`)))
+      gt(session.expiresAt, sql`now()`),
+      sql`${session.expiresAt} <= ${session.updatedAt} + interval '1 hour'`))
     .returning({ expiresAt: session.expiresAt });
   return updated?.expiresAt ?? null;
 }
