@@ -948,3 +948,36 @@ test('perfil exige login e preserva o retorno para a página', async ({
   await page.goto('/perfil');
   await expect(page).toHaveURL(/\/login\?next=%2Fperfil/);
 });
+
+test('cria, busca, edita, arquiva e reativa categorias', async ({ page, context }) => {
+  const ana = await signIn(context, 'Ana');
+  await createHousehold(db, ana, {
+    name: 'Categorias de teste', displayName: 'Ana', splitMode: 'equal',
+    higherShareBps: 7000, transferDay: 25, consent: true,
+  });
+  await page.goto('/casal/categorias');
+  await expect(page.getByRole('heading', { name: 'Categorias', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Nova categoria', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nome', { exact: true }).fill('Animais especiais');
+  await dialog.getByRole('button', { name: 'Ciano', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Criar categoria', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Categoria salva.');
+  await page.getByLabel('Buscar categoria').fill('ANIMAIS');
+  await expect(page.getByRole('list', { name: 'Lista de categorias' }).getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Editar Animais especiais', exact: true }).click();
+  await dialog.getByLabel('Nome', { exact: true }).fill('Animais de casa');
+  await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('button', { name: 'Arquivar Animais de casa' })).toBeVisible();
+  await page.getByRole('button', { name: 'Arquivar Animais de casa' }).click();
+  await dialog.getByRole('button', { name: 'Confirmar arquivamento' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nenhuma categoria encontrada' })).toBeVisible();
+  await page.getByRole('button', { name: /^Arquivadas/ }).click();
+  await page.getByRole('button', { name: 'Reativar Animais de casa' }).click();
+  await dialog.getByRole('button', { name: 'Confirmar reativação' }).click();
+  await page.getByRole('button', { name: /^Ativas/ }).click();
+  await expect(page.getByRole('button', { name: 'Editar Animais de casa' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
