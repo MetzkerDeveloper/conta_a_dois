@@ -1241,20 +1241,6 @@ input[type='range'] {
   margin: 12px auto 20px;
   font-size: 13px;
 }
-.expense-dialog {
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100dvh - 40px);
-  overflow-y: auto;
-  background: var(--surface);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 26px;
-  margin: auto;
-}
-.expense-dialog::backdrop {
-  background: rgb(16 20 28 / 0.5);
-}
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1287,26 +1273,6 @@ input[type='range'] {
 }
 .skip-link:focus {
   top: 16px;
-}
-.skeleton-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-.skeleton {
-  background: var(--border);
-  min-height: 180px;
-  border-radius: var(--radius);
-  animation: pulse 1.5s infinite;
-}
-.skeleton.wide {
-  grid-column: 1 / -1;
-  min-height: 300px;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.4;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1557,9 +1523,6 @@ input[type='range'] {
   .form-grid {
     grid-template-columns: 1fr;
     gap: 0;
-  }
-  .expense-dialog {
-    padding: 22px;
   }
 }
 
