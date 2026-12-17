@@ -40,9 +40,9 @@ export function HistoryChart({ rows, selected, onSelect, hydrated }: {
             <span className="flex items-center gap-2"><i className="size-3 rounded-sm bg-[var(--chart-expense)]" />Despesas</span>
             <span className="flex items-center gap-2"><i className="size-2.5 rotate-45 border-2 border-foreground bg-surface" />Sobra prevista</span>
           </div>
-          <div className="min-w-0 overflow-x-auto pb-2" role="region" aria-label="Gráfico mensal, deslize para ver outros meses" tabIndex={0}>
+          <div className="min-w-0 overflow-x-auto py-3" role="region" aria-label="Gráfico mensal, deslize para ver outros meses" tabIndex={0}>
             <div className="flex min-w-max gap-1">
-              <div className="relative h-44 w-[74px] shrink-0 text-[10px] text-muted" aria-hidden="true">
+              <div className="relative h-44 w-[88px] shrink-0 text-[10px] text-muted" aria-hidden="true">
                 {scale.ticks.map(tick => <span key={tick} className="absolute right-1 -translate-y-1/2 text-right" style={{top: (100-chartHeight(tick,scale))*1+'%'}}>{formatMoney(tick)}</span>)}
               </div>
               <div className="relative flex min-w-[240px] flex-1 gap-1" style={{width: Math.max(240, rows.length*49)+'px'}}>

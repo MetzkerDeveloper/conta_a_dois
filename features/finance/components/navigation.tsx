@@ -60,6 +60,7 @@ export function FinanceNavigation({ demo = false }: { demo?: boolean }) {
         <details
           ref={moreRef}
           className="relative min-w-0 min-[641px]:hidden"
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && moreRef.current?.open) {
               moreRef.current.open = false;

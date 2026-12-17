@@ -402,7 +402,7 @@ textarea {
   --background: #f6f7fb;
   --surface: #ffffff;
   --foreground: #172033;
-  --muted: #64748b;
+  --muted: #53647b;
   --border: #dfe5ef;
   --accent: #2455d6;
   --accent-hover: #1d44b0;
@@ -410,7 +410,7 @@ textarea {
   --accent-contrast: #ffffff;
   --secondary-share: #9aabc3;
   --danger: #b91c1c;
-  --success: #15805e;
+  --success: #116b4e;
   --warning: #a16207;
   --chart-expense: #a16207;
   --radius: 14px;
@@ -1839,3 +1839,7 @@ input[type='range'] {
     padding-inline: 10px;
   }
 }
+
+/* Keep focused controls clear of sticky navigation. */
+html { scroll-padding-top: 96px; }
+@media (max-width: 640px) { html { scroll-padding-bottom: 104px; } }

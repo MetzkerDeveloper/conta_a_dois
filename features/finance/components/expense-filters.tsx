@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { useHydrated } from '@/lib/use-hydrated';
@@ -18,15 +18,22 @@ export function ExpenseFilters({
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
-  const formRef = useRef<HTMLFormElement>(null);
+  const params = useSearchParams();
+  const navigationKey = params.toString();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, startTransition] = useTransition();
   const [expanded, setExpanded] = useState(Boolean(filters.category || filters.payer));
   const [draft, setDraft] = useState(filters);
+  const [previousNavigation, setPreviousNavigation] = useState(navigationKey);
+  if (previousNavigation !== navigationKey) {
+    setPreviousNavigation(navigationKey);
+    setDraft(filters);
+    if (filters.category || filters.payer) setExpanded(true);
+  }
 
   useEffect(() => () => {
     if (timer.current !== null) clearTimeout(timer.current);
-  }, []);
+  }, [navigationKey]);
 
   function cancelScheduled() {
     if (timer.current !== null) clearTimeout(timer.current);
@@ -58,7 +65,6 @@ export function ExpenseFilters({
 
   return (
     <form
-      ref={formRef}
       method="get"
       action="/casal/despesas"
       className="mb-5 grid min-w-0 gap-3 rounded-[14px] border border-border bg-surface p-4"
