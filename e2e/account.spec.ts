@@ -802,6 +802,7 @@ test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado
       page.getByRole('heading', { name: 'Evolução financeira' }),
     ).toBeVisible();
     const reserve = page.getByRole('region', { name: 'Simulador de reserva' });
+    await page.getByRole('button', {name:'Abrir simulador', exact:true}).click();
     await expect(reserve).toContainText('1.500,00');
     await expect(reserve).toContainText('18.000,00');
     await expect(reserve).toContainText('4 meses para chegar');
@@ -822,6 +823,19 @@ test('explora evolução mensal e simula reserva sem confirmar dinheiro guardado
     await expect(reserve).toContainText('O simulador fica disponível');
     await page.getByRole('button', { name: /^novembro de 2026:/ }).click();
     await expect(slider).toBeEnabled();
+    await page.getByRole('button',{name:'Tabela',exact:true}).click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await page.getByRole('button',{name:/^outubro de 2026:/}).click();
+    await expect(slider).toBeDisabled();
+    await page.getByRole('button',{name:'Gráfico',exact:true}).click();
+    await page.getByRole('button',{name:/^novembro de 2026:/}).click();
+    await expect(slider).toBeEnabled();
+    await page.getByRole('button',{name:'Recolher simulador'}).click();
+    await expect(slider).not.toBeVisible();
+    await page.getByRole('button',{name:'12 meses',exact:true}).click();
+    await page.getByRole('button',{name:'Atualizar período'}).click();
+    await expect(page).toHaveURL(/periodo=12/);
+    await expect(page.getByRole('button',{name:'12 meses',exact:true})).toHaveAttribute('aria-pressed','true');
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
