@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { parseMoney } from '@/lib/money';
-import { categories } from './data';
 
 export const moneyInput = z.string().transform((value, ctx) => {
   try {
@@ -28,6 +27,6 @@ export const expenseSchema = z.object({
     ),
   category: z
     .string()
-    .refine((value) => categories.includes(value), 'Selecione uma categoria.'),
+    .trim().min(1, 'Selecione uma categoria.').max(40),
   paidByUserId: z.enum(['ana', 'bruno', 'pending']),
 });

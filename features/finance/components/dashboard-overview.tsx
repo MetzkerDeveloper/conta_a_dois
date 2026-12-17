@@ -16,13 +16,15 @@ type OverviewProps = {
   incomesComplete: boolean;
   categories: BreakdownItem[];
   shares: BreakdownItem[] | null;
+  incomesHref?: string;
+  pendingHref?: string;
 };
 
 const percent = (tenths: number) =>
   (tenths / 10).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
 
 export function DashboardOverview({
-  incomeCents, expenseCents, unpaidCents, incomesComplete, categories, shares,
+  incomeCents, expenseCents, unpaidCents, incomesComplete, categories, shares, incomesHref = '/casal/rendas', pendingHref = '/casal/despesas?status=pending',
 }: OverviewProps) {
   const hydrated = useHydrated();
   const [hidden, setHidden] = useState(false);
@@ -52,7 +54,7 @@ export function DashboardOverview({
             <div className="mt-0! flex! min-w-0 flex-col! items-start gap-1!">
               <dt className="text-xs! text-primary-foreground!">Renda total</dt>
               <dd data-testid="household-income-total" className="mt-1! w-full text-left! [overflow-wrap:anywhere] text-[clamp(0.875rem,3.8vw,1.125rem)]! leading-tight font-semibold tabular-nums">{money(incomeCents)}</dd>
-              {!incomesComplete && <Link href="/casal/rendas" className="mt-1 inline-block text-xs underline!">Cadastrar rendas</Link>}
+              {!incomesComplete && <Link href={incomesHref} className="mt-1 inline-block text-xs underline!">Cadastrar rendas</Link>}
             </div>
             <div className="mt-0! flex! min-w-0 flex-col! items-start gap-1!">
               <dt className="text-xs! text-primary-foreground!">Despesas totais</dt>
@@ -78,7 +80,7 @@ export function DashboardOverview({
               <dd className="mt-1! w-full text-left! [overflow-wrap:anywhere] text-[clamp(0.875rem,3.8vw,1.125rem)]! leading-tight font-semibold tabular-nums">{money(unpaidCents)}</dd>
             </div>
           </dl>
-          <Link href="/casal/despesas?status=pending" className="text-link mt-5 inline-block">Ver contas a pagar</Link>
+          <Link href={pendingHref} className="text-link mt-5 inline-block">Ver contas a pagar</Link>
         </Card>
       </div>
       <Card className="min-w-0 p-5 min-[641px]:p-6">

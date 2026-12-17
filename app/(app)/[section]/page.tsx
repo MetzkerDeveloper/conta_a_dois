@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { DemoScreen } from '@/features/demo/components/demo-screen';
 
-const sections = ['despesas', 'rendas', 'repasses', 'ajustes'] as const;
+const sections = ['despesas', 'rendas', 'repasses', 'ajustes', 'categorias', 'evolucao'] as const;
 
 export function generateStaticParams() {
   return sections.map((section) => ({ section }));
