@@ -57,6 +57,13 @@
       "when": 1794510335755,
       "tag": "0007_friendly_trish_tilby",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797546461981,
+      "tag": "0008_fat_chimera",
+      "breakpoints": true
     }
   ]
 }
