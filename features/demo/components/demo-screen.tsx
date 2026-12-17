@@ -2,6 +2,19 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { DashboardOverview } from '@/features/finance/components/dashboard-overview';
+import { summarizeCategories } from '@/features/finance/dashboard-summary';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input, Select, FieldLabel } from '@/components/ui/form-controls';
+import { MoneyInput } from '@/features/finance/components/money-input';
+import { useHydrated } from '@/lib/use-hydrated';
+import { DemoHistory } from './demo-history';
+import { DemoCategories } from './demo-categories';
+import { DemoSettlements } from './demo-settlements';
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -20,25 +33,15 @@ import { categories } from '../data';
 import { useDemo } from './demo-provider';
 import { ExpenseDialog } from './expense-dialog';
 
-type Section = 'painel' | 'despesas' | 'rendas' | 'repasses' | 'ajustes';
+type Section = 'painel' | 'despesas' | 'rendas' | 'repasses' | 'ajustes' | 'evolucao' | 'categorias';
 const titles: Record<Section, [string, string]> = {
-  painel: ['Tudo às claras.', 'Uma visão do mês para vocês seguirem em dia.'],
-  despesas: [
-    'Cada conta no seu lugar.',
-    'Acompanhem o que já foi pago e o que ainda falta.',
-  ],
-  rendas: [
-    'O ponto de partida.',
-    'As rendas do mês ajudam a definir a divisão.',
-  ],
-  repasses: [
-    'Acertem as contas.',
-    'Vejam quanto precisa ir de uma conta para a outra.',
-  ],
-  ajustes: [
-    'Do jeito de vocês.',
-    'Uma regra combinada deixa tudo mais simples.',
-  ],
+  painel: ['Ana & Bruno', 'Uma visão do mês para vocês seguirem em dia.'],
+  despesas: ['Despesas do mês', 'Acompanhem o que já foi pago e o que ainda falta.'],
+  rendas: ['Rendas do mês', 'As rendas do mês ajudam a definir a divisão.'],
+  repasses: ['Repasses do mês', 'Registre o envio e confirme o recebimento na simulação.'],
+  ajustes: ['Ajustes do casal', 'Definam a divisão e a organização financeira.'],
+  evolucao: ['Evolução financeira', 'Acompanhem o comportamento financeiro do casal.'],
+  categorias: ['Categorias', 'Organize seus lançamentos por tipo de despesa.'],
 };
 
 export function DemoScreen({ section }: { section: Section }) {
@@ -48,23 +51,19 @@ export function DemoScreen({ section }: { section: Section }) {
       <div className="page-heading">
         <div>
           <p className="eyebrow">
-            {section === 'painel' ? 'Visão geral' : section}
+            Novembro de 2026
           </p>
           <h1>{titles[section][0]}</h1>
           <p className="muted">{titles[section][1]}</p>
         </div>
-        <div className="heading-actions">
-          <span className="month-chip">
-            <CalendarDays size={16} />
-            Novembro 2026
-          </span>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {(section === 'painel' || section === 'despesas') && (
             <ExpenseDialog />
           )}
         </div>
       </div>
-      <div className="demo-note">
-        <CircleAlert size={16} />
+      <div className="mb-4 flex items-start gap-2 rounded-xl border border-border bg-surface p-3 text-sm text-muted">
+        <CircleAlert size={18} className="shrink-0 text-primary" aria-hidden="true" />
         <span>
           Este é um espaço de demonstração com dados fictícios. As alterações
           duram até recarregar a página.
@@ -74,21 +73,11 @@ export function DemoScreen({ section }: { section: Section }) {
         {notice}
       </div>
       {section === 'painel' && <Dashboard />}
-      {section === 'despesas' && <ExpenseList />}
+      {section === 'despesas' && <Suspense fallback={<p>Carregando despesas…</p>}><FilteredExpenses /></Suspense>}
       {section === 'rendas' && <Incomes />}
-      {section === 'repasses' && (
-        <>
-          <TransferCard />
-          <section className="panel empty-state">
-            <ReceiptText size={28} />
-            <h2>O histórico começa com o primeiro repasse.</h2>
-            <p>
-              O registro de envio e a confirmação de recebimento estarão
-              disponíveis após conectar as contas do casal.
-            </p>
-          </section>
-        </>
-      )}
+      {section === 'repasses' && <DemoSettlements />}
+      {section === 'evolucao' && <DemoHistory />}
+      {section === 'categorias' && <DemoCategories />}
       {section === 'ajustes' && <Settings />}
     </>
   );
@@ -144,36 +133,7 @@ function Dashboard() {
   const { result, expenses, members } = useDemo();
   return (
     <>
-      <div className="summary-grid">
-        <div className="panel stat">
-          <span className="stat-label">
-            <ReceiptText size={17} />
-            Despesas do mês
-          </span>
-          <strong>{formatMoney(result.totalCents)}</strong>
-          <small>{expenses.length} lançamentos neste mês</small>
-        </div>
-        <div className="panel stat">
-          <span className="stat-label">
-            <Check size={17} />
-            Já foi pago
-          </span>
-          <strong>{formatMoney(result.totalCents - result.unpaidCents)}</strong>
-          <small>Somando os pagamentos de vocês</small>
-        </div>
-        <div className="panel stat">
-          <span className="stat-label">
-            <CalendarDays size={17} />
-            Ainda falta pagar
-          </span>
-          <strong>{formatMoney(result.unpaidCents)}</strong>
-          <small>
-            {result.unpaidCents === 0
-              ? 'Todas as contas estão pagas'
-              : 'Contas aguardando pagamento'}
-          </small>
-        </div>
-      </div>
+      <DashboardOverview incomeCents={members.reduce((sum,member)=>sum+member.incomeCents,0)} expenseCents={result.totalCents} unpaidCents={result.unpaidCents} incomesComplete categories={summarizeCategories(expenses.map(item=>({categoryId:item.category,amountCents:item.amountCents})), [...new Set(expenses.map(item=>item.category))].map(name=>({id:name,name})))} shares={members.map(member=>({id:member.userId,label:member.name,cents:result.shares[member.userId]!}))} incomesHref="/rendas" pendingHref="/despesas?status=pending" />
       <div className="dashboard-grid">
         <TransferCard />
         <section className="panel split-card">
@@ -215,7 +175,7 @@ function Dashboard() {
         </section>
       </div>
       <div className="dashboard-grid lower-grid">
-        <ExpenseList compact />
+        <ExpenseList compact initialStatus="" />
         <section className="panel member-summary">
           <div className="section-heading">
             <h2>Como fica para cada um</h2>
@@ -266,11 +226,19 @@ function Dashboard() {
   );
 }
 
-function ExpenseList({ compact = false }: { compact?: boolean }) {
+function FilteredExpenses() {
+  const params = useSearchParams();
+  return <ExpenseList key={params.get('status') ?? ''} initialStatus={params.get('status') === 'pending' ? 'pending' : ''} />;
+}
+
+function ExpenseList({ compact = false, initialStatus = '' }: { compact?: boolean; initialStatus?: string }) {
   const { expenses, setExpenses, setNotice, members } = useDemo();
   const [category, setCategory] = useState('Todas');
+  const [search,setSearch] = useState('');
+  const [status,setStatus] = useState(initialStatus);
+  const hydrated = useHydrated();
   const filtered = expenses
-    .filter((expense) => category === 'Todas' || expense.category === category)
+    .filter(expense => (category === 'Todas' || expense.category === category) && (!status || (status === 'paid' ? !!expense.paidByUserId : !expense.paidByUserId)) && expense.description.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const visible = compact ? filtered.slice(0, 5) : filtered;
   return (
@@ -286,19 +254,23 @@ function ExpenseList({ compact = false }: { compact?: boolean }) {
             <label className="sr-only" htmlFor="filter">
               Filtrar por categoria
             </label>
-            <select
+            <Select
               id="filter"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
             >
               <option>Todas</option>
-              {categories.map((item) => (
+              {[...new Set([...categories,...expenses.map(item=>item.category)])].map((item) => (
                 <option key={item}>{item}</option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
       </div>
+      {!compact && <div className="my-3 grid gap-3 sm:grid-cols-2">
+        <div className="relative"><FieldLabel htmlFor="demo-search">Buscar despesa</FieldLabel><Input id="demo-search" type="search" placeholder="Nome da despesa" value={search} onChange={event=>setSearch(event.target.value)} /></div>
+        <div><FieldLabel htmlFor="demo-payment">Pagamento</FieldLabel><Select id="demo-payment" value={status} onChange={event=>setStatus(event.target.value)}><option value="">Todos</option><option value="pending">A pagar</option><option value="paid">Pagas</option></Select></div>
+      </div>}
       {visible.length === 0 ? (
         <div className="empty-state">
           <ReceiptText size={28} />
@@ -325,11 +297,7 @@ function ExpenseList({ compact = false }: { compact?: boolean }) {
               </div>
               <div className="expense-amount">
                 <strong>{formatMoney(expense.amountCents)}</strong>
-                <small
-                  className={
-                    expense.paidByUserId ? 'paid-label' : 'pending-label'
-                  }
-                >
+                <Badge variant={expense.paidByUserId ? 'success' : 'warning'}>
                   {expense.paidByUserId ? (
                     <>
                       <Check size={12} />
@@ -342,10 +310,11 @@ function ExpenseList({ compact = false }: { compact?: boolean }) {
                   ) : (
                     'A pagar'
                   )}
-                </small>
+                </Badge>
               </div>
               {!compact && (
                 <button
+                  disabled={!hydrated}
                   className="icon-button delete-button"
                   aria-label={`Excluir ${expense.description}`}
                   onClick={() => {
@@ -384,9 +353,10 @@ function Incomes() {
       formatMoney(member.incomeCents).replace('R$', '').trim(),
     ),
   );
+  const hydrated = useHydrated();
   const [error, setError] = useState('');
   return (
-    <section className="panel settings-panel">
+    <Card className="grid gap-3 p-4 sm:p-6">
       <div className="section-heading">
         <h2>Rendas líquidas de novembro</h2>
         <Wallet size={20} />
@@ -395,6 +365,7 @@ function Incomes() {
         Informe o valor que entra na conta depois dos descontos.
       </p>
       <form
+        className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           try {
@@ -418,12 +389,12 @@ function Incomes() {
       >
         {members.map((member, index) => (
           <div key={member.userId}>
-            <label htmlFor={`income-${member.userId}`}>
+            <FieldLabel htmlFor={`income-${member.userId}`}>
               {member.name} · renda líquida (R$)
-            </label>
-            <input
+            </FieldLabel>
+            <MoneyInput
               id={`income-${member.userId}`}
-              inputMode="decimal"
+              disabled={!hydrated}
               value={values[index]}
               onChange={(event) =>
                 setValues((items) =>
@@ -432,6 +403,7 @@ function Incomes() {
                   ),
                 )
               }
+              onBlur={(event) => { const value=event.currentTarget.value; setValues(items=>items.map((item,i)=>i===index?value:item)); }}
               aria-invalid={!!error}
               aria-describedby={error ? 'income-error' : undefined}
               required
@@ -443,86 +415,38 @@ function Incomes() {
             {error}
           </p>
         )}
-        <button className="button primary" type="submit">
+        <Button variant="primary" disabled={!hydrated} type="submit">
           Atualizar rendas
-        </button>
+        </Button>
       </form>
-    </section>
+    </Card>
   );
 }
 
 function Settings() {
   const { rule, setRule, resetDemo } = useDemo();
+  const hydrated = useHydrated();
+  const share = rule.mode === 'equal' ? 5000 : rule.higherShareBps;
   return (
-    <section className="panel settings-panel">
-      <h2>A regra da divisão</h2>
-      <p className="muted">
-        Teste como cada modo muda as cotas e o repasse no painel.
-      </p>
-      <label htmlFor="mode">Como dividir as despesas?</label>
-      <select
-        id="mode"
-        value={rule.mode}
-        onChange={(event) =>
-          setRule({ ...rule, mode: event.target.value as typeof rule.mode })
-        }
-      >
-        <option value="fixed">Percentual fixo</option>
-        <option value="equal">Igualmente · 50/50</option>
-        <option value="proportional">Proporcional às rendas</option>
-      </select>
-      {rule.mode === 'fixed' && (
-        <>
-          <label htmlFor="share">
-            Parte de quem tem a maior renda: {rule.higherShareBps / 100}%
-          </label>
-          <input
-            id="share"
-            type="range"
-            min="0"
-            max="10000"
-            step="100"
-            value={rule.higherShareBps}
-            onChange={(event) =>
-              setRule({ ...rule, higherShareBps: Number(event.target.value) })
-            }
-          />
-          <div className="range-labels">
-            <span>0%</span>
-            <span>100%</span>
-          </div>
-        </>
-      )}
-      <label htmlFor="tiebreak">Em caso de rendas iguais</label>
-      <select
-        id="tiebreak"
-        value={rule.tiebreakUserId ?? ''}
-        onChange={(event) =>
-          setRule({ ...rule, tiebreakUserId: event.target.value || undefined })
-        }
-      >
-        <option value="">Dividir 50/50</option>
-        <option value="ana">Ana recebe o percentual configurado</option>
-        <option value="bruno">Bruno recebe o percentual configurado</option>
-      </select>
-      <p className="form-note muted">
-        Nesta simulação, a regra muda imediatamente. Com dados reais, alterações
-        serão aplicadas por competência, preservando os meses fechados.
-      </p>
-      <Link href="/rendas" className="button secondary">
-        <Wallet size={16} />
-        Editar rendas
-      </Link>
-      <div className="settings-divider">
-        <h3>Recomeçar a demonstração</h3>
-        <p className="muted">
-          Restaura as despesas, as rendas e a regra 70/30 do exemplo.
-        </p>
-        <button className="button secondary" onClick={resetDemo}>
-          <RotateCcw size={16} />
-          Restaurar exemplo
-        </button>
-      </div>
-    </section>
+    <div className="grid gap-4">
+      <Card className="grid gap-4 p-4 sm:p-6">
+        <h2>Divisão das despesas</h2>
+        <fieldset disabled={!hydrated} className="grid gap-2 border-0 p-0">
+          <legend className="sr-only">Como dividir as despesas?</legend>
+          {([{value:'equal',label:'Divisão igualitária',desc:'Cada pessoa assume metade das despesas.'},{value:'proportional',label:'Proporcional à renda',desc:'Cada pessoa contribui conforme sua renda.'},{value:'fixed',label:'Percentual personalizado',desc:'Definam a proporção para quem tem a maior renda.'}] as const).map(item=>
+            <label key={item.value} className={`m-0! flex! cursor-pointer items-center gap-3 rounded-xl border p-3 ${rule.mode===item.value?'border-primary bg-primary-soft':'border-border'}`}>
+              <span className="min-w-0 flex-1"><strong className="block">{item.label}</strong><span className="text-xs text-muted">{item.desc}</span></span>
+              <input type="radio" name="demo-rule" value={item.value} checked={rule.mode===item.value} onChange={()=>setRule({...rule,mode:item.value})} className="size-5! min-h-0! accent-primary" />
+            </label>)}
+        </fieldset>
+        {rule.mode !== 'proportional' && <div className="grid gap-3 rounded-xl bg-background p-3">
+          <div className="flex justify-between gap-2"><strong>{share/100}%</strong><strong>{(10000-share)/100}%</strong></div>
+          <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-full bg-muted"><span className="bg-primary" style={{width:share/100+'%'}} /></div>
+          {rule.mode==='fixed' && <><FieldLabel htmlFor="share">Percentual de quem tem a maior renda</FieldLabel><input id="share" type="range" min="0" max="10000" step="1" value={rule.higherShareBps} disabled={!hydrated} onChange={event=>setRule({...rule,higherShareBps:Number(event.target.value)})} className="min-h-11! w-full accent-primary" /><FieldLabel htmlFor="tiebreak">Se as rendas forem iguais</FieldLabel><Select id="tiebreak" value={rule.tiebreakUserId??''} onChange={event=>setRule({...rule,tiebreakUserId:event.target.value||undefined})}><option value="">Dividir 50/50</option><option value="ana">Aplicar o percentual a Ana</option><option value="bruno">Aplicar o percentual a Bruno</option></Select></>}
+        </div>}
+        <p className="text-sm text-muted">Nesta simulação a regra muda imediatamente. No espaço real, meses iniciados preservam a regra registrada.</p>
+      </Card>
+      <Card className="grid gap-3 p-4 sm:p-6"><h2>Recomeçar a demonstração</h2><p className="text-sm text-muted">Restaura as despesas, rendas e configurações fictícias.</p><Button disabled={!hydrated} onClick={resetDemo}><RotateCcw size={16} /> Restaurar exemplo</Button></Card>
+    </div>
   );
 }

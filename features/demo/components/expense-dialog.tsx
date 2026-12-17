@@ -1,6 +1,9 @@
 'use client';
 
 import { useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input, Select, FieldLabel } from '@/components/ui/form-controls';
+import { MoneyInput } from '@/features/finance/components/money-input';
 import { Dialog } from '@/components/ui/dialog';
 import { useHydrated } from '@/lib/use-hydrated';
 import { useForm } from 'react-hook-form';
@@ -36,15 +39,15 @@ export function ExpenseDialog() {
   });
   return (
     <>
-      <button
-        className="button primary add-expense"
+      <Button
+        variant="primary" className="shrink-0"
         type="button"
         disabled={!hydrated}
         onClick={() => ref.current?.showModal()}
       >
         <Plus size={18} />
         <span>Nova despesa</span>
-      </button>
+      </Button>
       <Dialog
         ref={ref}
         aria-labelledby="expense-title"
@@ -80,8 +83,8 @@ export function ExpenseDialog() {
             })(event);
           }}
         >
-          <label htmlFor="description">Descrição</label>
-          <input
+          <FieldLabel htmlFor="description">Descrição</FieldLabel>
+          <Input
             id="description"
             autoFocus
             {...register('description')}
@@ -98,8 +101,8 @@ export function ExpenseDialog() {
           )}
           <div className="form-grid">
             <div>
-              <label htmlFor="amount">Valor (R$)</label>
-              <input
+              <FieldLabel htmlFor="amount">Valor (R$)</FieldLabel>
+              <MoneyInput
                 id="amount"
                 inputMode="decimal"
                 {...register('amount')}
@@ -114,8 +117,8 @@ export function ExpenseDialog() {
               )}
             </div>
             <div>
-              <label htmlFor="dueDate">Vencimento</label>
-              <input
+              <FieldLabel htmlFor="dueDate">Vencimento</FieldLabel>
+              <Input
                 id="dueDate"
                 type="date"
                 min="2026-11-01"
@@ -131,24 +134,24 @@ export function ExpenseDialog() {
               )}
             </div>
           </div>
-          <label htmlFor="category">Categoria</label>
-          <select id="category" {...register('category')}>
+          <FieldLabel htmlFor="category">Categoria</FieldLabel>
+          <Select id="category" {...register('category')}>
             {categories.map((category) => (
               <option key={category}>{category}</option>
             ))}
-          </select>
-          <label htmlFor="payer">Quem pagou?</label>
-          <select id="payer" {...register('paidByUserId')}>
+          </Select>
+          <FieldLabel htmlFor="payer">Quem pagou?</FieldLabel>
+          <Select id="payer" {...register('paidByUserId')}>
             <option value="ana">Ana</option>
             <option value="bruno">Bruno</option>
             <option value="pending">Ainda não foi paga</option>
-          </select>
+          </Select>
           <p className="muted form-note">
             Os dados desta demonstração são apagados ao recarregar a página.
           </p>
-          <button className="button primary full-width" type="submit">
+          <Button variant="primary" className="mt-3 w-full" type="submit">
             Adicionar despesa
-          </button>
+          </Button>
         </form>
       </Dialog>
     </>
