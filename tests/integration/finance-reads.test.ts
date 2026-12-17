@@ -40,9 +40,9 @@ afterAll(async () => {
   await pool.end();
 });
 
-async function fixture(size = 60) {
-  const ana = randomUUID(),
-    bruno = randomUUID();
+async function fixture(size = 60, textIds = false) {
+  const ana = textIds ? 'ana_' + randomUUID() : randomUUID(),
+    bruno = textIds ? 'bruno_' + randomUUID() : randomUUID();
   await db.insert(schema.user).values(
     [ana, bruno].map((id) => ({
       id,
@@ -221,6 +221,7 @@ it('reduz as consultas conforme a tela e mantém o cálculo do painel e dos repa
   });
   const cases = [
     { read: () => getFinanceSettings(observed, f.ana, '2026-11'), count: 3 },
+    { read: () => getFinanceSettings(observed, f.ana, '2026-11', false), count: 2 },
     { read: () => getFinanceIncomes(observed, f.ana, '2026-11'), count: 5 },
     { read: () => getExpenseEditor(observed, f.ana, '2026-11'), count: 4 },
     {
@@ -385,4 +386,13 @@ it('filtra pagador e vencidas e ordena por valor sem alterar totais', async () =
   expect(overdue.expenses.every((row) => !row.paidByUserId && row.dueDate < overdue.today)).toBe(true);
   expect(overdue.expenses.some((row) => row.description === 'Conta futura')).toBe(false);
   expect(overdue.totalCents).toBe(700);
+});
+
+it('filtra pagadores com identificadores textuais sem expor outro casal', async () => {
+  const f = await fixture(2, true);
+  const other = await fixture(1, true);
+  const matching = await getExpenseList(db, f.ana, '2026-11', {payer:f.ana});
+  expect(matching.filteredCount).toBe(1);
+  expect(matching.expenses[0]!.paidByUserId).toBe(f.ana);
+  expect((await getExpenseList(db, f.ana, '2026-11', {payer:other.ana})).filteredCount).toBe(0);
 });
