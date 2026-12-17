@@ -336,7 +336,9 @@ it('consulta histórico em lote, respeita vigências e não escreve projeções'
   const history = await getFinancialHistory(observed, f.ana, '2026-12', '6');
   expect(
     statements.filter((query) => query.startsWith('select ')),
-  ).toHaveLength(7);
+  ).toHaveLength(8);
+  // Duas consultas de vigências: baseline anterior e alterações no intervalo.
+  expect(statements.filter(query => query.startsWith('select ') && query.includes('from "income_defaults"'))).toHaveLength(2);
   expect(
     statements.some((query) => /^(insert|update|delete) /i.test(query)),
   ).toBe(false);
@@ -355,6 +357,10 @@ it('consulta histórico em lote, respeita vigências e não escreve projeções'
   const future = await getFinancialHistory(db, f.bruno, '2027-01', '6');
   expect(future.rows.at(-1)!.started).toBe(false);
   expect(future.rows.at(-1)!.outlook!.incomeCents).toBe(300000);
+  // Outubro e dezembro ficam antes do início da janela: usa a última vigência de cada membro.
+  const later = await getFinancialHistory(db, f.ana, '2027-06', '6');
+  expect(later.rows[0]!.month).toBe('2027-01');
+  expect(later.rows.every(row => !row.started && row.outlook?.incomeCents === 300000)).toBe(true);
   const other = await fixture(1);
   const isolated = await getFinancialHistory(db, other.ana, '2026-12', '6');
   expect(
