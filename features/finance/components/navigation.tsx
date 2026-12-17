@@ -16,6 +16,7 @@ import {
   Tags,
   Menu,
 } from 'lucide-react';
+import { InstallApp } from '@/features/pwa/install-app';
 import { useHydrated } from '@/lib/use-hydrated';
 
 const links = [
@@ -87,9 +88,11 @@ export function FinanceNavigation({ demo = false }: { demo?: boolean }) {
                 <span>{label}</span>
               </Link>
             ))}
+            <InstallApp compact onClick={()=>{if(moreRef.current)moreRef.current.open=false;}} />
           </div>
         </details>
       </nav>
+      <div className="mb-4 hidden min-[641px]:block"><InstallApp /></div>
       <div className="finance-sidebar-note">
         <HeartHandshake size={22} />
         <strong>

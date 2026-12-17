@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InstallApp } from '@/features/pwa/install-app';
 import { Database, LockKeyhole, UserRound } from 'lucide-react';
 import { requireUser } from '@/features/household/queries';
 import { deleteAccountAction } from '@/features/household/actions';
@@ -20,6 +21,7 @@ export default async function ProfilePage() {
       <Link className="text-link" href="/casal">
         Voltar para o painel
       </Link>
+      <div className="mt-4"><InstallApp /></div>
       <section
         className="panel account-card"
         aria-labelledby="profile-account-title"
