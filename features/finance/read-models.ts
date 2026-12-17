@@ -2,6 +2,8 @@ import {
   and,
   asc,
   count,
+  desc,
+  lt,
   eq,
   ilike,
   isNotNull,
@@ -26,6 +28,7 @@ import {
 } from './service';
 import { suggestPayments } from '@/lib/settlement/suggest-payments';
 import { monthSchema } from './schema';
+import { expenseSorts, todayInSaoPaulo } from './expense-list-options';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 const readOptions = {
@@ -35,7 +38,9 @@ const readOptions = {
 export const EXPENSE_PAGE_SIZE = 25;
 export const expenseListSchema = z.object({
   category: z.uuid().or(z.literal('')).catch(''),
-  status: z.enum(['', 'paid', 'pending']).catch(''),
+  status: z.enum(['', 'paid', 'pending', 'overdue']).catch(''),
+  payer: z.uuid().or(z.literal('')).catch(''),
+  sort: z.enum(expenseSorts).catch('due'),
   search: z.string().trim().max(120).catch(''),
   page: z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER).catch(1),
 });
@@ -182,6 +187,7 @@ export async function getExpenseList(
 ) {
   const month = monthSchema.parse(rawMonth);
   const filters = expenseListSchema.parse(rawFilters);
+  const today = todayInSaoPaulo();
   return db.transaction(async (tx) => {
     const context = await readContext(tx, userId);
     // Projeta apenas o necessário do snapshot: não carrega seus lançamentos completos.
@@ -220,7 +226,10 @@ export async function getExpenseList(
           ? isNotNull(expenses.paidByUserId)
           : filters.status === 'pending'
             ? isNull(expenses.paidByUserId)
-            : undefined,
+            : filters.status === 'overdue'
+              ? and(isNull(expenses.paidByUserId), lt(expenses.dueDate, today))
+              : undefined,
+        filters.payer ? eq(expenses.paidByUserId, filters.payer) : undefined,
         filters.search
           ? or(
               ilike(expenses.description, searchPattern),
@@ -248,11 +257,18 @@ export async function getExpenseList(
       Math.ceil(stats!.filteredCount / EXPENSE_PAGE_SIZE),
     );
     const page = Math.min(filters.page, pageCount);
+    const sortColumns = {
+      due: [asc(expenses.dueDate)],
+      'due-desc': [desc(expenses.dueDate)],
+      'amount-desc': [desc(expenses.amountCents)],
+      'amount-asc': [asc(expenses.amountCents)],
+      name: [asc(sql`lower(${expenses.description})`)],
+    };
     const rows = await tx
       .select()
       .from(expenses)
       .where(and(inMonth, matches))
-      .orderBy(asc(expenses.dueDate), asc(expenses.createdAt), asc(expenses.id))
+      .orderBy(...sortColumns[filters.sort], asc(expenses.createdAt), asc(expenses.id))
       .limit(EXPENSE_PAGE_SIZE)
       .offset((page - 1) * EXPENSE_PAGE_SIZE);
     // O plano considera a competência inteira, independentemente dos filtros e da página.
@@ -272,6 +288,7 @@ export async function getExpenseList(
       month,
       period,
       paymentSuggestions,
+      today,
       displayCategories,
       expenses: rows,
       filters: { ...filters, page },
