@@ -1,4 +1,21 @@
 @import 'tailwindcss';
+
+/* Semantic utilities for incremental Tailwind CSS 4 migration. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-soft: var(--accent-soft);
+  --color-primary-foreground: var(--accent-contrast);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+}
+
 .settlement-record {
   padding: 20px 0;
 }
@@ -98,13 +115,6 @@
 .expense-row-actions {
   display: flex;
   flex-shrink: 0;
-}
-.expense-note {
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--muted);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .real-upcoming {
   list-style: none;
@@ -483,53 +493,59 @@ textarea {
 }
 
 :root {
-  --background: #f6f7f9;
+  --background: #f6f7fb;
   --surface: #ffffff;
-  --foreground: #202c2c;
-  --muted: #657274;
-  --border: #e3e8e7;
-  --accent: #286351;
-  --accent-hover: #1c4d3d;
-  --accent-soft: #eaf2ee;
+  --foreground: #172033;
+  --muted: #64748b;
+  --border: #dfe5ef;
+  --accent: #2455d6;
+  --accent-hover: #1d44b0;
+  --accent-soft: #eaf0ff;
   --accent-contrast: #ffffff;
-  --secondary-share: #c5d8ce;
-  --danger: #ae3730;
-  --chart-expense: #c28332;
+  --secondary-share: #9aabc3;
+  --danger: #b91c1c;
+  --success: #15805e;
+  --warning: #a16207;
+  --chart-expense: #a16207;
   --radius: 14px;
   --space: 24px;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --background: #121b19;
-  --surface: #1b2522;
-  --foreground: #edf3ef;
-  --muted: #acbcb5;
-  --border: #34423d;
-  --accent: #a3d6ba;
-  --accent-hover: #c0e7d1;
-  --accent-soft: #283e32;
-  --accent-contrast: #17281e;
-  --secondary-share: #496b57;
-  --danger: #ffaaa4;
-  --chart-expense: #e0ac68;
+  --background: #10141c;
+  --surface: #1a202b;
+  --foreground: #f1f5f9;
+  --muted: #a2adbd;
+  --border: #303946;
+  --accent: #82a5ff;
+  --accent-hover: #a6bfff;
+  --accent-soft: #252e3c;
+  --accent-contrast: #10141c;
+  --secondary-share: #64748b;
+  --danger: #fca5a5;
+  --success: #86d5b2;
+  --warning: #fbbf75;
+  --chart-expense: #fbbf75;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --background: #121b19;
-    --surface: #1b2522;
-    --foreground: #edf3ef;
-    --muted: #acbcb5;
-    --border: #34423d;
-    --accent: #a3d6ba;
-    --accent-hover: #c0e7d1;
-    --accent-soft: #283e32;
-    --accent-contrast: #17281e;
-    --secondary-share: #496b57;
-    --danger: #ffaaa4;
-    --chart-expense: #e0ac68;
+    --background: #10141c;
+    --surface: #1a202b;
+    --foreground: #f1f5f9;
+    --muted: #a2adbd;
+    --border: #303946;
+    --accent: #82a5ff;
+    --accent-hover: #a6bfff;
+    --accent-soft: #252e3c;
+    --accent-contrast: #10141c;
+    --secondary-share: #64748b;
+    --danger: #fca5a5;
+    --success: #86d5b2;
+    --warning: #fbbf75;
+    --chart-expense: #fbbf75;
     color-scheme: dark;
   }
 }
@@ -1100,7 +1116,7 @@ dd,
   margin-top: 3px;
 }
 .paid-label {
-  color: var(--accent);
+  color: var(--success);
 }
 .pending-label {
   color: var(--muted);
@@ -1267,7 +1283,7 @@ input[type='range'] {
   margin: auto;
 }
 .expense-dialog::backdrop {
-  background: rgb(10 25 20 / 0.5);
+  background: rgb(16 20 28 / 0.5);
 }
 .form-grid {
   display: grid;
@@ -1645,11 +1661,7 @@ input[type='range'] {
   gap: 16px;
 }
 .finance-area .transfer-card {
-  background: linear-gradient(
-    125deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent) 80%, #102c27)
-  );
+  background: var(--accent);
 }
 .finance-area .transfer-card .button.secondary {
   color: var(--accent);
@@ -1949,36 +1961,10 @@ input[type='range'] {
 .search-field input {
   padding-left: 38px;
 }
-.expense-results {
-  color: var(--muted);
-  margin-bottom: 14px;
-  font-size: 13px;
-}
-.expense-pagination,
-.expense-pagination > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.expense-pagination {
-  justify-content: space-between;
-  margin-top: 20px;
-  flex-wrap: wrap;
-}
-.expense-pagination p {
-  font-size: 12px;
-}
-.expense-pagination [aria-disabled='true'] {
-  opacity: 0.5;
-}
 @media (max-width: 640px) {
   .expense-filters > .expense-search {
     flex-basis: 100%;
     min-width: 0;
-  }
-  .expense-pagination > div {
-    width: 100%;
-    justify-content: space-between;
   }
 }
 
