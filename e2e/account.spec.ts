@@ -255,8 +255,15 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await page.reload();
     await expect(page.getByLabel('Competência', { exact: true })).toHaveValue('2027-01');
     await page.goto('/casal?mes=2026-11');
+    const newExpense = page.getByRole('link', { name: 'Nova despesa', exact: true });
+    await expect(newExpense).toHaveCSS('position', 'static');
+    await expect(page.getByText('Renda total', { exact: true })).toBeVisible();
+    await expect(page.getByText('Despesas totais', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Ocultar valores do resumo' }).click();
+    await expect(page.getByTestId('month-total')).toHaveText('•••••');
+    await page.getByRole('button', { name: 'Mostrar valores do resumo' }).click();
     await page
-      .getByRole('link', { name: 'Lançar despesa', exact: true })
+      .getByRole('link', { name: 'Nova despesa', exact: true })
       .click();
     await page.getByLabel('Descrição', { exact: true }).fill('Aluguel real');
     await page.getByLabel('Valor (R$)', { exact: true }).fill('4.000,00');

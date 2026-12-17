@@ -55,11 +55,11 @@ export default async function ExpensesPage({
         </span>
         {!data.period?.closedAt && (
           <Link
-            className="button primary finance-add"
+            className="button primary w-full min-[641px]:w-auto"
             href="/casal/despesas/nova"
           >
             <Plus size={17} />
-            Lançar despesa
+            Nova despesa
           </Link>
         )}
       </div>
