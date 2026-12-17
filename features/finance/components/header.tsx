@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { monthLabel, shiftMonth } from '../month';
 import { RefreshFinance } from './navigation';
@@ -50,9 +51,9 @@ export function FinanceHeader({
             max="2199-12"
             required
           />
-          <button className="button secondary" type="submit">
+          <Button className="button" type="submit">
             Ver mês
-          </button>
+          </Button>
         </form>
         {month < '2199-12' && (
           <Link

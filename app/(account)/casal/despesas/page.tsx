@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import {
   Pencil,
   Plus,
@@ -114,9 +115,9 @@ export default async function ExpensesPage({
             <option value="paid">Pagas</option>
           </select>
         </div>
-        <button type="submit" className="button secondary">
+        <Button type="submit">
           Filtrar
-        </button>
+        </Button>
         {hasFilters && (
           <Link
             className="text-link"

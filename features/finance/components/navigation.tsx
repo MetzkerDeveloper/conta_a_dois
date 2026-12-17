@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import {
@@ -71,14 +72,16 @@ export function RefreshFinance() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
-    <button
+    <Button
       type="button"
-      className="button secondary"
+      className="button"
+      aria-label={pending ? 'Atualizando…' : 'Atualizar'}
+      aria-busy={pending}
       onClick={() => startTransition(() => router.refresh())}
       disabled={pending || !hydrated}
     >
       <RefreshCw size={15} className={pending ? 'spin' : undefined} />
       {pending ? 'Atualizando…' : 'Atualizar'}
-    </button>
+    </Button>
   );
 }
