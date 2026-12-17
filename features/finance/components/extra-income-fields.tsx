@@ -53,7 +53,7 @@ export function ExtraIncomeFields({
             key={field.fieldKey}
             disabled={disabled}
           >
-            <legend>Renda extra {index + 1}</legend>
+            <legend className="px-1.5 font-semibold">Renda extra {index + 1}</legend>
             <input type="hidden" {...register(`entries.${index}.id`)} />
             <FieldLabel htmlFor={`extra-description-${field.id}`}>
               Descrição (opcional)

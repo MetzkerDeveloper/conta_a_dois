@@ -82,7 +82,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </div>
         <RefreshFinance />
       </div>
-      <form action={selectCompetence.bind(null, '/casal/evolucao')} className="history-filters">
+      <form action={selectCompetence.bind(null, '/casal/evolucao')} className="my-6 flex flex-wrap items-end gap-4 [&>div]:flex-[1_1_180px] [&>div]:max-w-[260px] max-[640px]:[&>div]:max-w-none">
         <div>
           <label htmlFor="history-end">Até a competência</label>
           <input
@@ -129,7 +129,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
             Sobra prevista no período
           </span>
           <strong
-            className={summary.remainingCents < 0 ? 'history-negative' : ''}
+            className={summary.remainingCents < 0 ? 'text-danger!' : ''}
           >
             {formatMoney(summary.remainingCents)}
           </strong>
@@ -168,7 +168,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </section>
       )}
       <section
-        className="panel account-card history-chart"
+        className="panel account-card my-6!"
         aria-labelledby="history-title"
       >
         <div className="section-heading">
@@ -178,34 +178,34 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           </h2>
           <span className="period-status">Selecione um mês para explorar</span>
         </div>
-        <div className="history-legend">
+        <div className="my-5 flex flex-wrap items-center gap-x-[22px] gap-y-2 text-[13px] [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&_i]:size-3 [&_i]:rounded">
           <span>
-            <i className="history-income" />
+            <i className="bg-primary" />
             Renda
           </span>
           <span>
-            <i className="history-expense" />
+            <i className="bg-[var(--chart-expense)]" />
             Despesas
           </span>
         </div>
-        <div className="history-bars">
+        <div className="grid gap-1.5">
           {data.rows.map((row) => (
             <button
               key={row.month}
               type="button"
-              className="history-month"
+              className="grid w-full cursor-pointer grid-cols-[155px_minmax(50px,1fr)_160px] items-center gap-5 rounded-[10px] border border-transparent px-3 py-3.5 text-left text-foreground hover:border-border hover:bg-primary-soft aria-pressed:border-border aria-pressed:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary max-[640px]:grid-cols-2 max-[640px]:gap-2.5"
               disabled={!hydrated}
               aria-pressed={row.month === selected.month}
               onClick={() => setSelectedMonth(row.month)}
               aria-label={`${monthLabel(row.month)}: ${row.started ? (row.outlook ? `renda ${formatMoney(row.outlook.incomeCents)}, despesas ${formatMoney(row.expenseCents)}, sobra ${formatMoney(row.outlook.remainingCents)}` : 'rendas incompletas') : 'sem lançamentos'}`}
             >
-              <span className="history-month-name">
+              <span className="text-[13px] capitalize">
                 {monthLabel(row.month)}
               </span>
-              <span className="history-tracks">
-                <span className="history-track">
+              <span className="grid gap-[5px] max-[640px]:col-span-2 max-[640px]:row-start-2">
+                <span className="block h-2 overflow-hidden rounded bg-border [&>i]:block [&>i]:h-full [&>i]:rounded-[inherit]">
                   <i
-                    className="history-income"
+                    className="bg-primary"
                     style={{
                       width:
                         row.started && row.outlook
@@ -214,16 +214,16 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
                     }}
                   />
                 </span>
-                <span className="history-track">
+                <span className="block h-2 overflow-hidden rounded bg-border [&>i]:block [&>i]:h-full [&>i]:rounded-[inherit]">
                   <i
-                    className="history-expense"
+                    className="bg-[var(--chart-expense)]"
                     style={{
                       width: row.started ? width(row.expenseCents) : '0%',
                     }}
                   />
                 </span>
               </span>
-              <span className="history-month-value">
+              <span className="text-right text-[13px] font-semibold max-[640px]:col-start-2 max-[640px]:row-start-1 [&>small]:mt-1 [&>small]:block [&>small]:text-[11px] [&>small]:font-normal [&>small]:text-muted">
                 {row.started
                   ? row.outlook
                     ? formatMoney(row.outlook.remainingCents)
@@ -241,7 +241,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           ))}
         </div>
       </section>
-      <div className="history-detail-heading" aria-live="polite">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 [&>h2]:capitalize" aria-live="polite">
         <h2>{monthLabel(selected.month)}</h2>
         <form action={selectCompetence.bind(null, '/casal')}>
           <button className="text-link" name="month" value={selected.month} type="submit">
@@ -250,7 +250,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </form>
       </div>
       {comparable && (
-        <p className="muted history-comparison">
+        <p className="muted mt-3 mb-5 text-[13px]">
           Em relação ao mês anterior: renda{' '}
           {formatMoney(
             safeCents(
@@ -291,13 +291,13 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           </p>
         </form>
       )}
-      <div className="history-details">
+      <div className="my-5 grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5 max-[900px]:grid-cols-1">
         <section className="panel account-card">
           <h2>Quanto deve sobrar para cada um</h2>
           <p className="muted">
             A cota segue a regra desta competência e a redistribuição aplicada.
           </p>
-          <div className="history-members">
+          <div className="my-6 grid grid-cols-2 gap-6 max-[640px]:grid-cols-1 [&_h3]:mb-4 [&_dl>div]:my-3 [&_dl>div]:flex [&_dl>div]:flex-wrap [&_dl>div]:justify-between [&_dl>div]:gap-2 [&_dl>div]:text-[13px] [&_dt]:text-muted [&_dd]:font-semibold">
             {data.members.map((member) => {
               const values = selected.outlook?.members.find(
                 (item) => item.userId === member.userId,
@@ -318,7 +318,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
                       <dt>Cota de despesas</dt>
                       <dd>{values ? formatMoney(values.shareCents) : '—'}</dd>
                     </div>
-                    <div className="balance">
+                    <div className="border-t border-border pt-3">
                       <dt>
                         {values && values.remainingCents < 0
                           ? 'Falta na renda'
@@ -327,7 +327,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
                       <dd
                         className={
                           values && values.remainingCents < 0
-                            ? 'history-negative'
+                            ? 'text-danger!'
                             : ''
                         }
                       >
@@ -349,7 +349,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
           {selected.categories.length === 0 ? (
             <p className="muted">Sem despesas registradas nesta competência.</p>
           ) : (
-            <ul className="history-categories">
+            <ul className="mt-6 grid list-none gap-5 [&_li>div]:flex [&_li>div]:justify-between [&_li>div]:gap-3 [&_li>div]:text-[13px] [&_progress]:mt-2 [&_progress]:h-[7px] [&_progress]:w-full [&_progress]:accent-primary">
               {[...selected.categories]
                 .sort((a, b) => b.amountCents - a.amountCents)
                 .map((category) => (
@@ -370,7 +370,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
         </section>
       </div>
       <section
-        className="panel account-card history-reserve"
+        className="panel account-card my-6! grid grid-cols-2 gap-8 max-[900px]:grid-cols-1 [&_h2]:my-2.5 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2.5 [&_label]:mt-6 [&_input[type=range]]:min-h-11 [&_input[type=range]]:w-full [&_input[type=range]]:px-0! [&_input[type=range]]:accent-primary"
         aria-labelledby="reserve-title"
       >
         <div>
@@ -402,7 +402,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
             competência. Ajustem a contribuição às necessidades de vocês.
           </p>
         </div>
-        <div className="history-reserve-values" aria-live="polite">
+        <div className="rounded-xl bg-primary-soft p-6 [&>div]:mb-[18px] [&_span]:block [&_span]:text-xs [&_span]:text-muted [&_strong]:mt-1 [&_strong]:block [&_strong]:text-[22px] [&_p]:text-[13px]" aria-live="polite">
           {selected.started && selected.outlook ? (
             <>
               <div>
@@ -423,7 +423,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
                   : 'Cadastrem despesas e tenham sobra positiva para estimar um prazo.'}
               </p>
               {selected.outlook.remainingCents <= 0 && (
-                <p className="history-negative">
+                <p className="text-danger!">
                   A renda registrada não deixa margem para uma contribuição
                   neste cenário.
                 </p>
@@ -439,8 +439,8 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
       </section>
       <section className="panel account-card">
         <h2>Histórico em números</h2>
-        <div className="history-table-scroll">
-          <table className="history-table">
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full border-collapse text-[13px] whitespace-nowrap [&_th]:border-b [&_td]:border-b [&_th]:border-border [&_td]:border-border [&_th]:px-3 [&_td]:px-3 [&_th]:py-3.5 [&_td]:py-3.5 [&_th]:text-right [&_td]:text-right [&_th:first-child]:text-left [&_thead_th]:font-medium [&_thead_th]:text-muted [&_tbody_th]:font-medium [&_tbody_th]:capitalize">
             <caption className="sr-only">
               Renda, despesas e sobra prevista por competência
             </caption>
@@ -472,7 +472,7 @@ export function HistoryDashboard({ data }: { data: FinancialHistory }) {
                   <td
                     className={
                       row.outlook && row.outlook.remainingCents < 0
-                        ? 'history-negative'
+                        ? 'text-danger!'
                         : ''
                     }
                   >

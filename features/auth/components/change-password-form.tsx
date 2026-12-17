@@ -55,7 +55,7 @@ export function ChangePasswordForm() {
     >
       <fieldset
         disabled={isSubmitting || !hydrated}
-        className="profile-password-fields"
+        className="mt-6 min-w-0 border-0 p-0 [&_input]:w-full [&_small]:mt-2 [&_small]:block"
       >
         <legend className="sr-only">Trocar senha</legend>
         <label htmlFor="profile-current-password">Senha atual</label>
