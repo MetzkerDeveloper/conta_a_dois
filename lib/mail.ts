@@ -41,31 +41,31 @@ function accessEmailHtml(
   return `<!doctype html>
 <html lang="pt-BR">
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-  <body style="margin:0;padding:0;background-color:#f3f6f4;font-family:Arial,Helvetica,sans-serif;color:#202c2c;">
+  <body style="margin:0;padding:0;background-color:#f6f7fb;font-family:Arial,Helvetica,sans-serif;color:#172033;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeHtml(content.preheader)}</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f6f4;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f6f7fb;">
       <tr><td align="center" style="padding:32px 16px;">
         <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;border-collapse:separate;border-spacing:0;">
-          <tr><td style="padding:22px 28px;background-color:#286351;border-radius:14px 14px 0 0;">
+          <tr><td style="padding:22px 28px;background-color:#2455d6;border-radius:14px 14px 0 0;">
             <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700;letter-spacing:-0.4px;">contas a dois</p>
-            <p style="margin:5px 0 0;color:#dcebe3;font-size:12px;">Um combinado claro para a vida financeira de vocês.</p>
+            <p style="margin:5px 0 0;color:#eaf0ff;font-size:12px;">Um combinado claro para a vida financeira de vocês.</p>
           </td></tr>
-          <tr><td style="padding:34px 28px 30px;background-color:#ffffff;border:1px solid #e1e9e4;border-top:0;">
-            <p style="margin:0 0 12px;color:#286351;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(content.eyebrow)}</p>
-            <h1 style="margin:0 0 14px;color:#202c2c;font-size:26px;line-height:1.25;letter-spacing:-0.6px;">${escapeHtml(content.title)}</h1>
-            <p style="margin:0 0 24px;color:#50615a;font-size:15px;line-height:1.65;">${escapeHtml(content.description)}</p>
+          <tr><td style="padding:34px 28px 30px;background-color:#ffffff;border:1px solid #dfe5ef;border-top:0;">
+            <p style="margin:0 0 12px;color:#2455d6;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(content.eyebrow)}</p>
+            <h1 style="margin:0 0 14px;color:#172033;font-size:26px;line-height:1.25;letter-spacing:-0.6px;">${escapeHtml(content.title)}</h1>
+            <p style="margin:0 0 24px;color:#53647b;font-size:15px;line-height:1.65;">${escapeHtml(content.description)}</p>
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
-              <tr><td align="center" style="border-radius:8px;background-color:#286351;">
-                <a href="${safeUrl}" style="display:inline-block;padding:14px 22px;border:1px solid #286351;border-radius:8px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">${escapeHtml(content.button)}</a>
+              <tr><td align="center" style="border-radius:8px;background-color:#2455d6;">
+                <a href="${safeUrl}" style="display:inline-block;padding:14px 22px;border:1px solid #2455d6;border-radius:8px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">${escapeHtml(content.button)}</a>
               </td></tr>
             </table>
-            <p style="margin:0 0 8px;color:#657274;font-size:12px;line-height:1.6;">O link expira em <strong style="color:#202c2c;">10 minutos</strong> e só pode ser usado uma vez.</p>
-            <p style="margin:0;color:#657274;font-size:12px;line-height:1.6;">Se o botão não abrir, copie este endereço para o navegador:</p>
-            <p style="margin:8px 0 0;overflow-wrap:anywhere;font-size:12px;line-height:1.6;"><a href="${safeUrl}" style="color:#286351;">${safeUrl}</a></p>
+            <p style="margin:0 0 8px;color:#53647b;font-size:12px;line-height:1.6;">O link expira em <strong style="color:#172033;">10 minutos</strong> e só pode ser usado uma vez.</p>
+            <p style="margin:0;color:#53647b;font-size:12px;line-height:1.6;">Se o botão não abrir, copie este endereço para o navegador:</p>
+            <p style="margin:8px 0 0;overflow-wrap:anywhere;font-size:12px;line-height:1.6;"><a href="${safeUrl}" style="color:#2455d6;">${safeUrl}</a></p>
           </td></tr>
           <tr><td style="padding:18px 12px;text-align:center;">
-            <p style="margin:0;color:#657274;font-size:12px;line-height:1.6;">Se você não pediu este acesso, pode ignorar esta mensagem.</p>
-            <p style="margin:8px 0 0;color:#87938e;font-size:11px;">Contas a Dois · Organização financeira em conjunto</p>
+            <p style="margin:0;color:#53647b;font-size:12px;line-height:1.6;">Se você não pediu este acesso, pode ignorar esta mensagem.</p>
+            <p style="margin:8px 0 0;color:#53647b;font-size:11px;">Contas a Dois · Organização financeira em conjunto</p>
           </td></tr>
         </table>
       </td></tr>
