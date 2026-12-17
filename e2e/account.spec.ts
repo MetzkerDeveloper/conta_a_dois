@@ -358,9 +358,15 @@ test('cria casal, aceita convite e usa rendas e despesas reais com as duas sess�
     await partnerPage
       .getByRole('link', { name: 'Ajustes', exact: true })
       .click();
+    await partnerPage.getByRole('radio', { name: /Divisão igualitária/ }).check();
+    await expect(partnerPage.getByLabel('Percentual de quem tem a maior renda', { exact: true })).not.toBeVisible();
+    await partnerPage.getByRole('radio', { name: /Proporcional à renda/ }).check();
+    await expect(partnerPage.getByText('A divisão será calculada automaticamente', { exact: false })).toBeVisible();
+    await partnerPage.getByRole('radio', { name: /Percentual personalizado/ }).check();
     await partnerPage
       .getByLabel('Percentual de quem tem a maior renda', { exact: true })
       .fill('60');
+    await expect(partnerPage.getByLabel('Prévia da divisão')).toContainText('60,00%');
     await partnerPage
       .getByLabel('Pagador responsável', { exact: true })
       .selectOption({ label: 'Bruno' });

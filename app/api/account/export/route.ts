@@ -16,7 +16,7 @@ import {
 import { requireUser } from '@/features/household/queries';
 
 export async function GET() {
-  const actor = await requireUser('/casal/ajustes');
+  const actor = await requireUser('/perfil');
   const db = getDb();
   const [profile] = await db
     .select({

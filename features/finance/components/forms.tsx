@@ -13,7 +13,6 @@ import {
   createExpenseAction,
   deleteExpenseAction,
   saveIncomeAction,
-  saveRuleAction,
   updateExpenseAction,
 } from '../actions';
 import { inputMoney, monthLabel } from '../month';
@@ -331,83 +330,3 @@ export function DeleteExpense({
   );
 }
 
-export function RuleForm({
-  household,
-  members,
-}: {
-  household: MonthlyFinance['household'];
-  members: Member[];
-}) {
-  const [state, action, pending] = useActionState(saveRuleAction, {});
-  return (
-    <form action={action}>
-      <label htmlFor="rule-mode">Como dividir as despesas?</label>
-      <select
-        id="rule-mode"
-        name="splitMode"
-        defaultValue={household.splitMode}
-      >
-        <option value="fixed">Percentual fixo</option>
-        <option value="equal">Igualmente · 50/50</option>
-        <option value="proportional">Proporcional às rendas</option>
-      </select>
-      <label htmlFor="rule-share">Percentual de quem tem a maior renda</label>
-      <input
-        id="rule-share"
-        name="sharePercent"
-        inputMode="decimal"
-        defaultValue={inputMoney(household.higherShareBps)}
-        required
-      />
-      <p className="form-note muted">
-        De 0 a 100. Ex.: 70 ou 70,50. Usado apenas na divisão por percentual
-        fixo.
-      </p>
-      <label htmlFor="rule-tiebreak">Se as rendas forem iguais</label>
-      <select
-        id="rule-tiebreak"
-        name="tiebreakUserId"
-        defaultValue={household.tiebreakUserId ?? ''}
-      >
-        <option value="">Dividir 50/50</option>
-        {members.map((member) => (
-          <option key={member.userId} value={member.userId}>
-            Aplicar o percentual a {member.displayName}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="rule-payer">Pagador responsável</label>
-      <select
-        id="rule-payer"
-        name="designatedPayerId"
-        defaultValue={household.designatedPayerId ?? ''}
-      >
-        <option value="">Escolher em cada despesa</option>
-        {members.map((member) => (
-          <option key={member.userId} value={member.userId}>
-            {member.displayName}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="rule-day">Dia de repasse</label>
-      <input
-        id="rule-day"
-        name="transferDay"
-        type="number"
-        min={1}
-        max={31}
-        defaultValue={household.transferDay}
-        required
-      />
-      <p className="form-note muted">
-        A regra é guardada quando vocês registram a primeira renda ou despesa de
-        cada mês. Alterações aqui valem para competências que ainda não têm
-        lançamentos. Os meses já iniciados mantêm seu combinado.
-      </p>
-      <Feedback state={state} />
-      <Button variant="primary" type="submit" disabled={pending}>
-        {pending ? 'Salvando…' : 'Salvar combinado'}
-      </Button>
-    </form>
-  );
-}
