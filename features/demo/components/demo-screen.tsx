@@ -239,11 +239,11 @@ function ExpenseList({ compact = false, initialStatus = '' }: { compact?: boolea
   const filtered = expenses
     .filter(expense => (category === 'Todas' || expense.category === category) && (!status || (status === 'paid' ? !!expense.paidByUserId : !expense.paidByUserId)) && expense.description.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR')))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  const visible = compact ? filtered.slice(0, 5) : filtered;
+  const visible = compact ? filtered.filter(item=>!item.paidByUserId).slice(0, 5) : filtered;
   return (
     <section className="panel expense-list">
       <div className="section-heading">
-        <h2>{compact ? 'Contas do mês' : 'Despesas de novembro'}</h2>
+        <h2>{compact ? 'Próximas contas a pagar' : 'Despesas de novembro'}</h2>
         {compact ? (
           <Link href="/despesas" className="text-link">
             Ver todas <ArrowRight size={14} />
@@ -369,6 +369,7 @@ function Incomes() {
           event.preventDefault();
           try {
             const amounts = values.map(parseMoney);
+            if (amounts.reduce((total,amount)=>total+BigInt(amount),0n)>BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Total inválido.');
             if (amounts.some((amount) => amount < 0))
               throw new Error('A renda não pode ser negativa.');
             setMembers([

@@ -20,7 +20,7 @@ export function DemoHistory() {
   const rows=Array.from({length:range},(_,index)=>{
     const month=shiftMonth(DEMO_MONTH,index-range+1);
     const current=month===DEMO_MONTH;
-    const expenseCents=current?result.totalCents:[390000,420000,380000,450000,410000][index%5]!;
+    const expenseCents=current?result.totalCents:[390000,420000,380000,450000,410000][Number(month.slice(5))%5]!;
     const outlook=monthlyOutlook({members:current?members:[{userId:'ana',incomeCents:700000},{userId:'bruno',incomeCents:300000}],rule:current?rule:{mode:'fixed',higherShareBps:7000},totalCents:expenseCents,redistribute:false});
     return {month,started:true,closed:!current,expenseCents,unpaidCents:current?result.unpaidCents:0,outlook,categories:[]};
   });

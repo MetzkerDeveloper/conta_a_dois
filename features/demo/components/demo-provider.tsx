@@ -30,7 +30,8 @@ function useDemoState() {
     return true;
   }
   function addExpense(expense: Omit<DemoExpense, 'id'>) {
-    setExpenses((items) => [...items, { ...expense, id: crypto.randomUUID() }]);
+    const id = crypto.randomUUID();
+    setExpenses((items) => [...items, { ...expense, id }]);
     setNotice('Despesa adicionada à demonstração. O painel foi recalculado.');
   }
   function resetDemo() {
