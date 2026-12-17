@@ -11,13 +11,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, X } from 'lucide-react';
 import type { z } from 'zod';
 import { expenseSchema } from '../schema';
-import { categories } from '../data';
 import { useDemo } from './demo-provider';
 
 export function ExpenseDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   const hydrated = useHydrated();
-  const { addExpense } = useDemo();
+  const { addExpense, categoryItems } = useDemo();
   const {
     register,
     handleSubmit,
@@ -33,7 +32,7 @@ export function ExpenseDialog() {
       description: '',
       amount: '',
       dueDate: '2026-11-20',
-      category: 'Outros',
+      category: '',
       paidByUserId: 'ana',
     },
   });
@@ -43,7 +42,7 @@ export function ExpenseDialog() {
         variant="primary" className="shrink-0"
         type="button"
         disabled={!hydrated}
-        onClick={() => ref.current?.showModal()}
+        onClick={() => { reset({description:'',amount:'',dueDate:'2026-11-20',category:categoryItems.find(item=>item.active && item.name==='Outros')?.name ?? categoryItems.find(item=>item.active)?.name ?? '',paidByUserId:'ana'}); ref.current?.showModal(); }}
       >
         <Plus size={18} />
         <span>Nova despesa</span>
@@ -70,6 +69,7 @@ export function ExpenseDialog() {
           noValidate
           onSubmit={(event) => {
             void handleSubmit((data) => {
+              if (!categoryItems.some(item=>item.active && item.name===data.category)) return;
               addExpense({
                 description: data.description,
                 amountCents: data.amount,
@@ -136,9 +136,8 @@ export function ExpenseDialog() {
           </div>
           <FieldLabel htmlFor="category">Categoria</FieldLabel>
           <Select id="category" {...register('category')}>
-            {categories.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
+            <option value="">Selecione</option>
+            {categoryItems.filter(item=>item.active).map(item => <option key={item.name}>{item.name}</option>)}
           </Select>
           <FieldLabel htmlFor="payer">Quem pagou?</FieldLabel>
           <Select id="payer" {...register('paidByUserId')}>

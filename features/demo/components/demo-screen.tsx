@@ -29,7 +29,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import { formatMoney, parseMoney } from '@/lib/money';
-import { categories } from '../data';
 import { useDemo } from './demo-provider';
 import { ExpenseDialog } from './expense-dialog';
 
@@ -48,7 +47,7 @@ export function DemoScreen({ section }: { section: Section }) {
   const { notice } = useDemo();
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading max-[640px]:flex-wrap">
         <div>
           <p className="eyebrow">
             Novembro de 2026
@@ -56,7 +55,7 @@ export function DemoScreen({ section }: { section: Section }) {
           <h1>{titles[section][0]}</h1>
           <p className="muted">{titles[section][1]}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 max-[640px]:basis-full">
           {(section === 'painel' || section === 'despesas') && (
             <ExpenseDialog />
           )}
@@ -232,7 +231,7 @@ function FilteredExpenses() {
 }
 
 function ExpenseList({ compact = false, initialStatus = '' }: { compact?: boolean; initialStatus?: string }) {
-  const { expenses, setExpenses, setNotice, members } = useDemo();
+  const { expenses, setExpenses, setNotice, members, categoryItems } = useDemo();
   const [category, setCategory] = useState('Todas');
   const [search,setSearch] = useState('');
   const [status,setStatus] = useState(initialStatus);
@@ -260,7 +259,7 @@ function ExpenseList({ compact = false, initialStatus = '' }: { compact?: boolea
               onChange={(event) => setCategory(event.target.value)}
             >
               <option>Todas</option>
-              {[...new Set([...categories,...expenses.map(item=>item.category)])].map((item) => (
+              {[...new Set([...categoryItems.map(item=>item.name),...expenses.map(item=>item.category)])].map((item) => (
                 <option key={item}>{item}</option>
               ))}
             </Select>
