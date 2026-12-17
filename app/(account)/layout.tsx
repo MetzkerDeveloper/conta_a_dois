@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChartNoAxesCombined, UserRound } from 'lucide-react';
+import { ThemePreference } from '@/features/profile/components/theme-preference';
 import { SignOut } from '@/features/auth/components/sign-out';
 
 export const dynamic = 'force-dynamic';
@@ -15,19 +16,20 @@ export default async function AccountLayout({
       <a className="skip-link" href="#account-main">
         Pular para o conteúdo
       </a>
-      <header className="account-header">
-        <Link className="account-brand" href="/casal">
-          <span className="brand-mark">
+      <header className="account-header max-[640px]:gap-2!">
+        <Link className="account-brand min-w-0" href="/casal" aria-label="Contas a Dois">
+          <span className="brand-mark shrink-0">
             <ChartNoAxesCombined size={22} />
           </span>
-          <span>
+          <span className="max-[480px]:hidden">
             contas <span className="brand-light">a dois</span>
           </span>
         </Link>
-        <div className="account-header-actions">
-          <Link href="/perfil" className="button secondary">
+        <div className="account-header-actions shrink-0">
+          <ThemePreference />
+          <Link href="/perfil" className="button secondary" aria-label="Perfil">
             <UserRound size={16} />
-            Perfil
+            <span className="max-[480px]:hidden">Perfil</span>
           </Link>
           <SignOut />
         </div>

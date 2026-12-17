@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { LockKeyhole, Palette, UserRound } from 'lucide-react';
+import { LockKeyhole, UserRound } from 'lucide-react';
 import { requireUser } from '@/features/household/queries';
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
-import { ThemePreference } from '@/features/profile/components/theme-preference';
 
 export default async function ProfilePage() {
   const user = await requireUser('/perfil');
@@ -13,7 +12,7 @@ export default async function ProfilePage() {
           <p className="eyebrow">Sua conta</p>
           <h1>Meu perfil</h1>
           <p className="muted">
-            Cuide do seu acesso e deixe o espaço com a sua cara.
+            Gerencie seus dados e a segurança do seu acesso.
           </p>
         </div>
       </div>
@@ -38,20 +37,6 @@ export default async function ProfilePage() {
             <dd>{user.email}</dd>
           </div>
         </dl>
-      </section>
-      <section
-        className="panel account-card"
-        aria-labelledby="profile-appearance-title"
-      >
-        <h2 id="profile-appearance-title">
-          <Palette size={20} />
-          Aparência
-        </h2>
-        <p className="muted">
-          Escolha como prefere visualizar o sistema. A preferência fica salva
-          neste navegador.
-        </p>
-        <ThemePreference />
       </section>
       <section
         className="panel account-card"
