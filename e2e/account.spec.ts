@@ -852,10 +852,16 @@ test('perfil troca a senha, revoga outras sessões e mantém a preferência de t
     ).toBeVisible();
     await expect(page.getByText(rows[0]!.email, { exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+    const themeTrigger = page.getByRole('button', { name: 'Alterar tema' });
+    await themeTrigger.click();
     await page.getByRole('radio', { name: 'Claro', exact: true }).check();
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
     await page.getByRole('radio', { name: 'Escuro', exact: true }).check();
+    await page.keyboard.press('Escape');
+    await expect(themeTrigger).toBeFocused();
+    await expect(themeTrigger).toHaveAttribute('aria-expanded', 'false');
     await page.reload();
+    await themeTrigger.click();
     await expect(
       page.getByRole('radio', { name: 'Escuro', exact: true }),
     ).toBeChecked();
@@ -891,12 +897,14 @@ test('perfil troca a senha, revoga outras sessões e mantém a preferência de t
     await expect(
       page.getByRole('heading', { name: 'Meu perfil' }),
     ).toBeVisible();
+    await themeTrigger.click();
     await page.getByRole('radio', { name: 'Seguir o dispositivo' }).check();
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
     await page.getByRole('radio', { name: 'Escuro', exact: true }).check();
+    await page.keyboard.press('Escape');
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,

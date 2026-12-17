@@ -2249,42 +2249,7 @@ input[type='range'] {
   display: block;
   margin-top: 8px;
 }
-.theme-preferences {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  border: 0;
-  padding: 0;
-  margin-top: 24px;
-}
-.theme-option {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: pointer;
-  margin: 0;
-}
-.theme-option:has(input:checked) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-.theme-option input[type='radio'] {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  accent-color: var(--accent);
-}
-.theme-preferences > p {
-  grid-column: 1 / -1;
-}
 @media (max-width: 640px) {
-  .theme-preferences {
-    grid-template-columns: 1fr;
-  }
   .account-header-actions {
     gap: 6px;
   }
