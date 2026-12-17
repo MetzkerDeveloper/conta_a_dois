@@ -84,7 +84,7 @@ export function AutoRefreshFinance() {
     };
   }, [router, pathname]);
   return paused === pathname ? (
-    <p className="notice auto-refresh-note" role="status">
+    <p className="notice text-xs!" role="status">
       Atualização automática pausada para preservar os campos que você está
       editando.
     </p>

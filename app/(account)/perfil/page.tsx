@@ -6,7 +6,7 @@ import { ChangePasswordForm } from '@/features/auth/components/change-password-f
 export default async function ProfilePage() {
   const user = await requireUser('/perfil');
   return (
-    <div className="profile-page">
+    <div className="mx-auto max-w-[760px] [&>.panel]:mt-6 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2.5 [&_h2+p]:mt-3">
       <div className="page-heading">
         <div>
           <p className="eyebrow">Sua conta</p>
@@ -27,7 +27,7 @@ export default async function ProfilePage() {
           <UserRound size={20} />
           Dados da conta
         </h2>
-        <dl className="profile-details">
+        <dl className="mt-6 grid gap-5 [&_dt]:mb-1 [&_dt]:text-[13px] [&_dt]:text-muted [&_dd]:[overflow-wrap:anywhere]">
           <div>
             <dt>Nome</dt>
             <dd>{user.name}</dd>
