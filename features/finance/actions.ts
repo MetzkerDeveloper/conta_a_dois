@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { rememberCompetence } from './competence';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
 import { getDb } from '@/db';
@@ -92,7 +93,8 @@ export async function createExpenseAction(
     return failure(error);
   }
   revalidatePath('/casal', 'layout');
-  redirect(`/casal/despesas?mes=${month}&salva=1`);
+  await rememberCompetence(user.id, month);
+  redirect('/casal/despesas?salva=1');
 }
 
 export async function updateExpenseAction(
@@ -114,7 +116,8 @@ export async function updateExpenseAction(
     return failure(error);
   }
   revalidatePath('/casal', 'layout');
-  redirect(`/casal/despesas?mes=${month}&salva=1`);
+  await rememberCompetence(user.id, month);
+  redirect('/casal/despesas?salva=1');
 }
 
 export async function deleteExpenseAction(
@@ -135,7 +138,8 @@ export async function deleteExpenseAction(
     return failure(error);
   }
   revalidatePath('/casal', 'layout');
-  redirect(`/casal/despesas?mes=${month}&excluida=1`);
+  await rememberCompetence(user.id, month);
+  redirect('/casal/despesas?excluida=1');
 }
 
 export async function saveRuleAction(

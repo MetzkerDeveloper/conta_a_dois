@@ -120,12 +120,11 @@ export async function getExpenseEditor(
   userId: string,
   rawMonth: string,
   id?: string,
+  resolveExpenseMonth = false,
 ) {
-  const month = monthSchema.parse(rawMonth);
+  const requestedMonth = monthSchema.parse(rawMonth);
   return db.transaction(async (tx) => {
     const context = await readContext(tx, userId);
-    const period = await readPeriod(tx, context.household.id, month);
-    const categoryList = await readCategories(tx, context.household.id);
     const [expense] =
       id && z.uuid().safeParse(id).success
         ? await tx
@@ -134,12 +133,19 @@ export async function getExpenseEditor(
             .where(
               and(
                 eq(expenses.householdId, context.household.id),
-                eq(expenses.month, `${month}-01`),
+                ...(resolveExpenseMonth
+                  ? []
+                  : [eq(expenses.month, `${requestedMonth}-01`)]),
                 eq(expenses.id, id),
               ),
             )
             .limit(1)
         : [];
+    const month = expense && resolveExpenseMonth
+      ? monthSchema.parse(expense.month.slice(0, 7))
+      : requestedMonth;
+    const period = await readPeriod(tx, context.household.id, month);
+    const categoryList = await readCategories(tx, context.household.id);
     return {
       ...context,
       month,

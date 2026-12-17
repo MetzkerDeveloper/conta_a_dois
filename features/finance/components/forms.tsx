@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { Feedback as UiFeedback } from '@/components/ui/feedback';
+import { Button } from '@/components/ui/button';
 import { useActionState, useRef } from 'react';
 import { Trash2, X } from 'lucide-react';
 import {
@@ -22,14 +24,10 @@ function Feedback({ state }: { state: { error?: string; message?: string } }) {
   return (
     <>
       {state.error && (
-        <p className="field-error" role="alert">
-          {state.error}
-        </p>
+        <UiFeedback variant="error">{state.error}</UiFeedback>
       )}
       {state.message && (
-        <p className="notice" role="status">
-          {state.message}
-        </p>
+        <UiFeedback variant="success">{state.message}</UiFeedback>
       )}
     </>
   );
@@ -86,13 +84,13 @@ export function IncomeForm({
         valores registrados.
       </p>
       <Feedback state={state} />
-      <button
-        className="button primary"
+      <Button
+        variant="primary"
         type="submit"
         disabled={pending || closed}
       >
         {pending ? 'Salvando…' : 'Salvar minha renda'}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -216,14 +214,14 @@ export function ExpenseForm({
       <Feedback state={state} />
       <div className="form-actions">
         <Link
-          href={`/casal/despesas?mes=${month}`}
+          href="/casal/despesas"
           className="button secondary"
         >
           Cancelar
         </Link>
-        <button
+        <Button
           type="submit"
-          className="button primary"
+          variant="primary"
           disabled={pending || categories.length === 0}
         >
           {pending
@@ -231,7 +229,7 @@ export function ExpenseForm({
             : expense
               ? 'Salvar alterações'
               : 'Salvar despesa'}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -370,9 +368,9 @@ export function RuleForm({
         lançamentos. Os meses já iniciados mantêm seu combinado.
       </p>
       <Feedback state={state} />
-      <button className="button primary" type="submit" disabled={pending}>
+      <Button variant="primary" type="submit" disabled={pending}>
         {pending ? 'Salvando…' : 'Salvar combinado'}
-      </button>
+      </Button>
     </form>
   );
 }

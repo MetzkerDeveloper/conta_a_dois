@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
+import { Button } from '@/components/ui/button';
+import { usePathname, useRouter } from 'next/navigation';
+import { useRef, useTransition } from 'react';
 import {
   House,
   ChartNoAxesCombined,
@@ -13,6 +14,7 @@ import {
   ArrowLeftRight,
   HeartHandshake,
   Tags,
+  Menu,
 } from 'lucide-react';
 import { useHydrated } from '@/lib/use-hydrated';
 
@@ -27,7 +29,11 @@ const links = [
 ];
 export function FinanceNavigation() {
   const pathname = usePathname();
-  const month = useSearchParams().get('mes');
+  const moreRef = useRef<HTMLDetailsElement>(null);
+  const primary = ['/casal', '/casal/despesas', '/casal/rendas', '/casal/repasses'];
+  const isActive = (href: string) => href === '/casal' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const secondary = links.filter(({ href }) => !primary.includes(href));
+  const moreActive = secondary.some(({ href }) => isActive(href));
   return (
     <aside className="finance-sidebar">
       <div className="finance-space">
@@ -39,20 +45,48 @@ export function FinanceNavigation() {
       </div>
       <p className="eyebrow finance-nav-label">Organizar o mês</p>
       <nav className="finance-nav" aria-label="Finanças do casal">
-        {links.map(({ href, label, icon: Icon }) => {
-          const active =
-            href === '/casal' ? pathname === href : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href + (month ? `?mes=${encodeURIComponent(month)}` : '')}
-              aria-current={active ? 'page' : undefined}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-            </Link>
-          );
-        })}
+        {links.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={primary.includes(href) ? undefined : 'max-[640px]:hidden!'}
+            aria-current={isActive(href) ? 'page' : undefined}
+          >
+            <Icon size={18} aria-hidden="true" />
+            <span>{label}</span>
+          </Link>
+        ))}
+        <details
+          ref={moreRef}
+          className="relative min-w-0 min-[641px]:hidden"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && moreRef.current?.open) {
+              moreRef.current.open = false;
+              moreRef.current.querySelector('summary')?.focus();
+            }
+          }}
+        >
+          <summary
+            className={`flex min-h-11 cursor-pointer list-none flex-col items-center justify-center gap-[3px] rounded-lg px-0.5 py-[5px] text-[10px] [&::-webkit-details-marker]:hidden ${moreActive ? 'bg-primary-soft font-semibold text-primary' : 'text-muted'}`}
+          >
+            <Menu size={18} aria-hidden="true" />
+            Mais
+          </summary>
+          <div className="absolute right-0 bottom-full mb-2 grid w-44 gap-1 rounded-xl border border-border bg-surface p-2 shadow-lg">
+            {secondary.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex-row! justify-start! gap-2! px-3! text-xs!"
+                aria-current={isActive(href) ? 'page' : undefined}
+                onClick={() => { if (moreRef.current) moreRef.current.open = false; }}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </div>
+        </details>
       </nav>
       <div className="finance-sidebar-note">
         <HeartHandshake size={22} />
@@ -71,14 +105,16 @@ export function RefreshFinance() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
-    <button
+    <Button
       type="button"
-      className="button secondary"
+      className="button"
+      aria-label={pending ? 'Atualizando…' : 'Atualizar'}
+      aria-busy={pending}
       onClick={() => startTransition(() => router.refresh())}
       disabled={pending || !hydrated}
     >
       <RefreshCw size={15} className={pending ? 'spin' : undefined} />
       {pending ? 'Atualizando…' : 'Atualizar'}
-    </button>
+    </Button>
   );
 }

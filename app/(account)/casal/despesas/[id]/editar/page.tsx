@@ -27,7 +27,7 @@ export default async function EditExpensePage({
           <p>Este mês está fechado e não aceita alterações.</p>
           <Link
             className="button secondary auth-submit"
-            href={`/casal/despesas?mes=${data.month}`}
+            href="/casal/despesas"
           >
             Voltar às despesas
           </Link>

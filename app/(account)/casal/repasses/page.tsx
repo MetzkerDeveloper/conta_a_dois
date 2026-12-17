@@ -63,7 +63,7 @@ export default async function SettlementsPage({
             />
           )}
         <Link
-          href={`/casal?mes=${data.month}`}
+          href="/casal"
           className="text-link auth-submit"
         >
           Ver cálculo no painel
