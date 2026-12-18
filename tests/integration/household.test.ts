@@ -1,3 +1,4 @@
+import { touchSession, isRecentSession } from '@/lib/security/idle-session';
 import { preparePasswordSetup } from '@/features/auth/service';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, beforeEach, afterAll, describe, expect, it } from 'vitest';
@@ -511,4 +512,21 @@ it('desativa novos pedidos de link mágico no acesso padrão', async () => {
     }),
   );
   expect(response.status).toBe(403);
+});
+
+it('renova somente uma sessão ativa do proprietário e não reativa sessões expiradas', async () => {
+  const owner = await person();
+  const other = await person();
+  const id = randomUUID();
+  await db.insert(schema.session).values({
+    id, userId: owner, token: randomUUID(),
+    expiresAt: new Date(Date.now() + 60_000),
+  });
+  expect(await touchSession(db, id, other)).toBeNull();
+  const expiry = await touchSession(db, id, owner);
+  expect(expiry!.getTime() - Date.now()).toBeGreaterThan(3_590_000);
+  await db.update(schema.session).set({ expiresAt: new Date(0) }).where(eq(schema.session.id, id));
+  expect(await touchSession(db, id, owner)).toBeNull();
+  expect(isRecentSession(new Date(Date.now() - 301_000))).toBe(false);
+  expect(isRecentSession(new Date())).toBe(true);
 });
