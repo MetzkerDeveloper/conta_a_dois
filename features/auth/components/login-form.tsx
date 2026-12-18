@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -28,6 +28,52 @@ export function LoginForm({
   const [error, setError] = useState(
     linkError ? 'O link expirou ou é inválido. Solicite outro.' : '',
   );
+  const attempted = useRef(false);
+  const inFlight = useRef(false);
+  const signInWithPasskey = useCallback(async (automatic = false) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setPasskeyBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const result = await authClient.signIn.passkey();
+      if (result.error || !result.data) throw new Error();
+      window.location.assign(returnPath);
+    } catch {
+      if (!automatic)
+        setError('Não foi possível entrar com a chave de acesso. Tente novamente ou use e-mail e senha.');
+    } finally {
+      inFlight.current = false;
+      setPasskeyBusy(false);
+    }
+  }, [returnPath]);
+
+  useEffect(() => {
+    if (!supported || linkError || mode !== 'login' || attempted.current) return;
+    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (!standalone) return;
+    const tryAutomatic = () => {
+      if (attempted.current || document.visibilityState !== 'visible') return;
+      attempted.current = true;
+      try {
+        if (sessionStorage.getItem('passkey-skip-once') === '1') {
+          sessionStorage.removeItem('passkey-skip-once');
+          return;
+        }
+      } catch { return; }
+      if (document.activeElement?.matches('input, button, select, textarea')) return;
+      void signInWithPasskey(true);
+    };
+    const timer = window.setTimeout(tryAutomatic, 0);
+    document.addEventListener('visibilitychange', tryAutomatic);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', tryAutomatic);
+    };
+  }, [supported, linkError, mode, signInWithPasskey]);
+
   const {
     register,
     handleSubmit,
@@ -39,7 +85,11 @@ export function LoginForm({
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(async (data) => {
+      onSubmit={(event) => {
+        event.preventDefault();
+        attempted.current = true;
+        if (inFlight.current) return;
+        void handleSubmit(async (data) => {
         setError('');
         setMessage('');
         try {
@@ -94,7 +144,8 @@ export function LoginForm({
             'Não foi possível concluir agora. Aguarde um minuto e tente novamente.',
           );
         }
-      })}
+        })(event);
+      }}
     >
       {mode === 'signup' && (
         <>
@@ -163,27 +214,26 @@ export function LoginForm({
               : 'Entrar'}
       </button>
       {mode === 'login' && supported && (
-        <button type="button" className="button secondary full-width" disabled={isSubmitting || passkeyBusy}
-          onClick={async () => {
-            setPasskeyBusy(true);
-            setError('');
-            setMessage('');
-            try {
-              const result = await authClient.signIn.passkey();
-              if (result.error) throw new Error();
-              window.location.assign(returnPath);
-            } catch {
-              setError('Não foi possível entrar com a chave de acesso. Tente novamente ou use e-mail e senha.');
-            } finally { setPasskeyBusy(false); }
-          }}>
-          <Fingerprint size={20} /> {passkeyBusy ? 'Aguarde…' : 'Entrar com biometria ou chave de acesso'}
+        <button
+          type="button"
+          className="button secondary full-width mt-3"
+          disabled={isSubmitting || passkeyBusy}
+          onClick={() => {
+            attempted.current = true;
+            void signInWithPasskey();
+          }}
+        >
+          <Fingerprint size={20} />
+          {passkeyBusy ? 'Aguardando dispositivo…' : 'Entrar com biometria'}
         </button>
       )}
       <div className="account-links">
         <button
           type="button"
           className="button secondary"
+          disabled={passkeyBusy || isSubmitting}
           onClick={() => {
+            attempted.current = true;
             setMode(mode === 'signup' ? 'login' : 'signup');
             setError('');
             setMessage('');
@@ -194,7 +244,9 @@ export function LoginForm({
         <button
           type="button"
           className="button secondary"
+          disabled={passkeyBusy || isSubmitting}
           onClick={() => {
+            attempted.current = true;
             setMode(mode === 'reset' ? 'login' : 'reset');
             setError('');
             setMessage('');

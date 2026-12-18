@@ -20,6 +20,8 @@ export function SignOut() {
           try {
             const result = await authClient.signOut();
             if (result.error) throw new Error();
+            // Explicit logout must not immediately open another authentication prompt.
+            try { sessionStorage.setItem('passkey-skip-once', '1'); } catch { /* storage unavailable */ }
             router.replace('/login');
             router.refresh();
           } catch {
