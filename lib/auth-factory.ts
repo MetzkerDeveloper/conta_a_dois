@@ -1,7 +1,9 @@
 import { betterAuth } from 'better-auth/minimal';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { passkey } from '@better-auth/passkey';
 import { magicLink } from 'better-auth/plugins';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { isRecentSession, IDLE_SECONDS } from './security/idle-session';
 import type { Database } from '@/db';
 import * as schema from '@/db/schema';
 import { authLogger } from './security/session-errors';
@@ -65,6 +67,11 @@ export function createAuth(config: AuthConfig) {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (['/passkey/generate-register-options', '/passkey/verify-registration'].includes(ctx.path)) {
+          const current = await getSessionFromCtx(ctx);
+          if (!current?.user.emailVerified || !isRecentSession(current.session.createdAt))
+            throw new APIError('FORBIDDEN', { message: 'Entre novamente antes de cadastrar uma chave.' });
+        }
         if (ctx.path === '/sign-up/email') {
           const parsed = loginSchema.safeParse(ctx.body);
           if (!parsed.success)
@@ -93,9 +100,18 @@ export function createAuth(config: AuthConfig) {
         ctx.body.email = parsed.data.email;
       }),
     },
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (value) => ({ data: { ...value, expiresAt: new Date(Date.now() + IDLE_SECONDS * 1000) } }),
+        },
+      },
+    },
     session: {
-      expiresIn: 60 * 60 * 24 * 7,
-      updateAge: 60 * 60 * 24,
+      expiresIn: IDLE_SECONDS,
+      updateAge: IDLE_SECONDS,
+      disableSessionRefresh: true,
+      freshAge: 60 * 5,
       cookieCache: { enabled: false },
     },
     rateLimit: { enabled: true, storage: 'database', window: 60, max: 60 },
@@ -107,6 +123,13 @@ export function createAuth(config: AuthConfig) {
       },
     },
     plugins: [
+      passkey({
+        rpID: new URL(config.baseURL).hostname,
+        rpName: 'Contas a Dois',
+        origin: new URL(config.baseURL).origin,
+        authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+        registration: { requireSession: true },
+      }),
       magicLink({
         expiresIn: 60 * 10,
         storeToken: 'hashed',

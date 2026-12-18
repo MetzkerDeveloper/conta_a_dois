@@ -109,6 +109,25 @@ export const rateLimit = pgTable('auth_rate_limits', {
   lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
 });
 
+// Credenciais WebAuthn: apenas chave pública e metadados, nunca biometria.
+export const passkey = pgTable(
+  'passkey',
+  {
+    id: text('id').primaryKey(),
+    name: text('name'),
+    publicKey: text('public_key').notNull(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    credentialID: text('credential_id').notNull().unique(),
+    counter: integer('counter').notNull(),
+    deviceType: text('device_type').notNull(),
+    backedUp: boolean('backed_up').notNull(),
+    transports: text('transports'),
+    createdAt: time('created_at'),
+    aaguid: text('aaguid'),
+  },
+  (table) => [index('passkey_user_idx').on(table.userId)],
+);
+
 export const splitMode = pgEnum('split_mode', [
   'fixed',
   'equal',
