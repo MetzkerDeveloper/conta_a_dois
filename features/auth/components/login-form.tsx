@@ -85,9 +85,11 @@ export function LoginForm({
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(async (data) => {
+      onSubmit={(event) => {
+        event.preventDefault();
         attempted.current = true;
         if (inFlight.current) return;
+        void handleSubmit(async (data) => {
         setError('');
         setMessage('');
         try {
@@ -142,7 +144,8 @@ export function LoginForm({
             'Não foi possível concluir agora. Aguarde um minuto e tente novamente.',
           );
         }
-      })}
+        })(event);
+      }}
     >
       {mode === 'signup' && (
         <>
