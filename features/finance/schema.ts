@@ -114,17 +114,23 @@ export const settlementTransitionSchema = z.object({
   id: z.uuid(),
   action: z.enum(['confirm', 'cancel']),
 });
-export const recurringSchema = z.object({
-  id: z.uuid().optional(),
-  version: z.number().int().nonnegative(),
-  creationKey: z.uuid(),
-  description: expenseSchema.shape.description,
-  amount: expenseSchema.shape.amount,
-  categoryId: expenseSchema.shape.categoryId,
-  dayOfMonth: z.number().int().min(1).max(31),
-  startMonth: monthSchema,
-  active: z.boolean(),
-});
+export const recurringSchema = z
+  .object({
+    id: z.uuid().optional(),
+    version: z.number().int().nonnegative(),
+    creationKey: z.uuid(),
+    description: expenseSchema.shape.description,
+    amount: expenseSchema.shape.amount,
+    categoryId: expenseSchema.shape.categoryId,
+    dayOfMonth: z.number().int().min(1).max(31),
+    startMonth: monthSchema,
+    endMonth: monthSchema.optional(),
+    active: z.boolean(),
+  })
+  .refine((value) => !value.endMonth || value.endMonth >= value.startMonth, {
+    path: ['endMonth'],
+    message: 'A última competência deve ser igual ou posterior à primeira.',
+  });
 export const monthTransitionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('close'),

@@ -1014,7 +1014,12 @@ test('cria, busca, edita, arquiva e reativa categorias', async ({ page, context 
   await expect(page.getByRole('heading', { name: 'Categorias', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Nova categoria', exact: true }).click();
   const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
   await dialog.getByLabel('Nome', { exact: true }).fill('Animais especiais');
+  // A retomada da aba não pode fechar o modal nem perder o texto digitado.
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByText('Atualização automática pausada para preservar os campos que você está editando.')).toBeVisible();
+  await expect(dialog.getByLabel('Nome', { exact: true })).toHaveValue('Animais especiais');
   await dialog.getByRole('button', { name: 'Ciano', exact: true }).click();
   await dialog.getByRole('button', { name: 'Criar categoria', exact: true }).click();
   await expect(dialog).not.toBeVisible();

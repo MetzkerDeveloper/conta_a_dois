@@ -1,0 +1,2 @@
+ALTER TABLE "recurring_expenses" ADD COLUMN "end_month" date;--> statement-breakpoint
+ALTER TABLE "recurring_expenses" ADD CONSTRAINT "recurring_end_month_range" CHECK (extract(day from "recurring_expenses"."end_month") = 1 and "recurring_expenses"."end_month" >= "recurring_expenses"."start_month");
