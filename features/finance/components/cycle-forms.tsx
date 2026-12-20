@@ -1,6 +1,10 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { FieldHint, FieldLabel, Input, Select } from '@/components/ui/form-controls';
+import { MoneyInput } from './money-input';
+import { Feedback } from '@/components/ui/feedback';
 import {
   generateRecurringAction,
   monthAction,
@@ -32,133 +36,88 @@ export function RecurringGenerator({ month }: { month: string }) {
   ) : null;
 }
 
-type Recurring = Awaited<ReturnType<typeof getRecurring>>[number];
+export type Recurring = Awaited<ReturnType<typeof getRecurring>>[number];
 export function RecurringForm({
   month,
   categories,
   creationKey,
   recurring,
+  onSaved,
+  onCancel,
 }: {
   month: string;
   categories: MonthlyFinance['categories'];
   creationKey: string;
   recurring?: Recurring;
+  onSaved: (message: string) => void;
+  onCancel: () => void;
 }) {
-  const [state, action, pending] = useActionState(saveRecurringAction, {});
+  const [state, action, pending] = useActionState(async (previous: { error?: string; message?: string }, form: FormData) => {
+    const result = await saveRecurringAction(previous, form);
+    if (result.message) onSaved(result.message);
+    return result;
+  }, {});
+  const [firstMonth, setFirstMonth] = useState(recurring?.startMonth.slice(0, 7) ?? month);
+  const [endMode, setEndMode] = useState(recurring?.endMonth ? 'limited' : 'unlimited');
+  const [endMonth, setEndMonth] = useState(recurring?.endMonth?.slice(0, 7) ?? '');
   return (
-    <form action={action}>
+    <form action={action} aria-busy={pending} className="grid gap-5">
       <input type="hidden" name="id" value={recurring?.id ?? ''} />
       <input type="hidden" name="version" value={recurring?.version ?? 0} />
-      <input
-        type="hidden"
-        name="creationKey"
-        value={recurring?.creationKey ?? creationKey}
-      />
-      <label htmlFor={`rec-description-${creationKey}`}>Descrição</label>
-      <input
-        id={`rec-description-${creationKey}`}
-        name="description"
-        defaultValue={recurring?.description}
-        minLength={2}
-        maxLength={120}
-        required
-      />
-      <div className="form-grid">
+      <input type="hidden" name="creationKey" value={recurring?.creationKey ?? creationKey} />
+      <fieldset disabled={pending} className="grid min-w-0 gap-4 border-0 p-0">
+        <legend className="mb-3 text-sm font-semibold">Dados da despesa</legend>
         <div>
-          <label htmlFor={`rec-amount-${creationKey}`}>Valor mensal (R$)</label>
-          <input
-            id={`rec-amount-${creationKey}`}
-            name="amount"
-            inputMode="decimal"
-            defaultValue={recurring ? inputMoney(recurring.amountCents) : ''}
-            maxLength={30}
-            required
-          />
+          <FieldLabel htmlFor="rec-description">Descrição</FieldLabel>
+          <Input id="rec-description" name="description" defaultValue={recurring?.description} placeholder="Ex.: Internet, aluguel, assinatura" minLength={2} maxLength={120} required autoFocus />
+        </div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <div>
+            <FieldLabel htmlFor="rec-amount">Valor mensal (R$)</FieldLabel>
+            <MoneyInput id="rec-amount" name="amount" defaultValue={recurring ? inputMoney(recurring.amountCents) : ''} placeholder="0,00" required />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rec-day">Dia de vencimento</FieldLabel>
+            <Input id="rec-day" name="dayOfMonth" type="number" min={1} max={31} defaultValue={recurring?.dayOfMonth ?? 5} required />
+          </div>
         </div>
         <div>
-          <label htmlFor={`rec-day-${creationKey}`}>Dia de vencimento</label>
-          <input
-            id={`rec-day-${creationKey}`}
-            name="dayOfMonth"
-            type="number"
-            min={1}
-            max={31}
-            defaultValue={recurring?.dayOfMonth ?? 5}
-            required
-          />
+          <FieldLabel htmlFor="rec-category">Categoria</FieldLabel>
+          <Select id="rec-category" name="categoryId" defaultValue={recurring?.categoryId ?? categories.find((item) => item.name === 'Outros')?.id ?? categories[0]?.id ?? ''} required>
+            {categories.map((item) => <option key={item.id} value={item.id}>{item.name}{!item.active ? ' (arquivada)' : ''}</option>)}
+          </Select>
         </div>
+      </fieldset>
+      <fieldset disabled={pending} className="grid min-w-0 gap-4 border-0 border-t border-border p-0 pt-4">
+        <legend className="mb-3 text-sm font-semibold">Período da recorrência</legend>
+        <div>
+          <FieldLabel htmlFor="rec-start">Primeira competência</FieldLabel>
+          <Input id="rec-start" name="startMonth" type="month" min="2000-01" max="2199-12" value={firstMonth} onChange={(event) => setFirstMonth(event.target.value)} readOnly={!!recurring} required />
+          {recurring && <FieldHint>A competência inicial não pode ser alterada.</FieldHint>}
+        </div>
+        <div>
+          <FieldLabel htmlFor="rec-end-mode">Duração</FieldLabel>
+          <Select id="rec-end-mode" value={endMode} onChange={(event) => setEndMode(event.target.value)}>
+            <option value="unlimited">Sem data de término</option>
+            <option value="limited">Até um mês específico</option>
+          </Select>
+        </div>
+        {endMode === 'limited' && <div>
+          <FieldLabel htmlFor="rec-end">Última competência</FieldLabel>
+          <Input id="rec-end" name="endMonth" type="month" min={firstMonth || '2000-01'} max="2199-12" value={endMonth} onChange={(event) => setEndMonth(event.target.value)} required />
+          <FieldHint>A despesa também será gerada no mês final.</FieldHint>
+        </div>}
+        <label className="consent-label mt-0! rounded-xl border border-border p-3">
+          <input name="active" type="checkbox" defaultChecked={recurring?.active ?? true} />
+          <span><strong className="block text-sm">Recorrência ativa</strong><span className="block text-xs text-muted">Desmarque para pausar os próximos lançamentos.</span></span>
+        </label>
+      </fieldset>
+      <FieldHint>As contas são geradas ao abrir cada competência, sempre a pagar. Em meses curtos, vence no último dia válido. Alterações não modificam contas já geradas.</FieldHint>
+      {state.error && <Feedback variant="error">{state.error}</Feedback>}
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4 max-[640px]:flex-col-reverse">
+        <Button disabled={pending} onClick={onCancel}>Cancelar</Button>
+        <Button variant="primary" type="submit" disabled={pending || categories.length === 0}>{pending ? 'Salvando…' : recurring ? 'Salvar recorrência' : 'Criar recorrência'}</Button>
       </div>
-      <label htmlFor={`rec-category-${creationKey}`}>Categoria</label>
-      <select
-        id={`rec-category-${creationKey}`}
-        name="categoryId"
-        defaultValue={
-          recurring?.categoryId ??
-          categories.find((item) => item.name === 'Outros')?.id
-        }
-      >
-        {categories.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-            {!item.active ? ' (arquivada)' : ''}
-          </option>
-        ))}
-      </select>
-      <label htmlFor={`rec-start-${creationKey}`}>Primeira competência</label>
-      <input
-        id={`rec-start-${creationKey}`}
-        name="startMonth"
-        type="month"
-        min="2000-01"
-        max="2199-12"
-        defaultValue={recurring?.startMonth.slice(0, 7) ?? month}
-        readOnly={!!recurring}
-        required
-      />
-      <label htmlFor={`rec-end-${creationKey}`}>
-        Última competência (opcional)
-      </label>
-      <input
-        id={`rec-end-${creationKey}`}
-        name="endMonth"
-        type="month"
-        min={recurring?.startMonth.slice(0, 7) ?? '2000-01'}
-        max="2199-12"
-        defaultValue={recurring?.endMonth?.slice(0, 7) ?? ''}
-      />
-      <p className="form-note muted">
-        A despesa inclui o mês final. Deixe em branco para repetir sem prazo.
-      </p>
-      <label className="consent-label">
-        <input
-          name="active"
-          type="checkbox"
-          defaultChecked={recurring?.active ?? true}
-        />
-        <span>Recorrência ativa</span>
-      </label>
-      <p className="form-note muted">
-        As contas são geradas ao abrir cada competência e ficam a pagar. Em
-        meses curtos, vence no último dia válido. Desativar ou editar não altera
-        as contas já geradas.
-      </p>
-      {state.error && (
-        <p role="alert" className="field-error">
-          {state.error}
-        </p>
-      )}
-      {state.message && (
-        <p role="status" className="notice">
-          {state.message}
-        </p>
-      )}
-      <button type="submit" disabled={pending} className="button primary">
-        {pending
-          ? 'Salvando…'
-          : recurring
-            ? 'Salvar recorrência'
-            : 'Criar recorrência'}
-      </button>
     </form>
   );
 }
