@@ -115,6 +115,20 @@ export function RecurringForm({
         readOnly={!!recurring}
         required
       />
+      <label htmlFor={`rec-end-${creationKey}`}>
+        Última competência (opcional)
+      </label>
+      <input
+        id={`rec-end-${creationKey}`}
+        name="endMonth"
+        type="month"
+        min={recurring?.startMonth.slice(0, 7) ?? '2000-01'}
+        max="2199-12"
+        defaultValue={recurring?.endMonth?.slice(0, 7) ?? ''}
+      />
+      <p className="form-note muted">
+        A despesa inclui o mês final. Deixe em branco para repetir sem prazo.
+      </p>
       <label className="consent-label">
         <input
           name="active"

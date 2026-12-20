@@ -213,3 +213,25 @@ it('não expõe nem altera recorrências ou fechamento de outro casal', async ()
     }),
   ).rejects.toThrow('estado do mês');
 });
+
+it('inclui o mês final e permite encurtar ou remover o prazo sem apagar contas', async () => {
+  const f = await fixture();
+  const template = { ...f.template, endMonth: '2026-12' };
+  await expect(
+    saveRecurring(db, f.ana, { ...template, endMonth: '2026-10' }),
+  ).rejects.toThrow(/última competência/);
+  const id = await saveRecurring(db, f.ana, template);
+  expect(await generateRecurring(db, f.bruno, '2026-12')).toBe(1);
+  expect(await generateRecurring(db, f.ana, '2027-01')).toBe(0);
+  await saveRecurring(db, f.ana, {
+    ...template,
+    id,
+    version: 1,
+    endMonth: template.startMonth,
+  });
+  expect((await getMonthlyFinance(db, f.ana, '2026-12')).expenses).toHaveLength(
+    1,
+  );
+  await saveRecurring(db, f.ana, { ...f.template, id, version: 2 });
+  expect(await generateRecurring(db, f.ana, '2027-01')).toBe(1);
+});

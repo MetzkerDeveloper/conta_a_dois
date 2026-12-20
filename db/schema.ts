@@ -415,6 +415,7 @@ export const recurringExpenses = pgTable(
     amountCents: bigint('amount_cents', { mode: 'number' }).notNull(),
     dayOfMonth: integer('day_of_month').notNull(),
     startMonth: date('start_month').notNull(),
+    endMonth: date('end_month'),
     categoryId: uuid('category_id').notNull(),
     active: boolean('active').notNull().default(true),
     createdBy: text('created_by').notNull(),
@@ -436,6 +437,10 @@ export const recurringExpenses = pgTable(
     check(
       'recurring_first_day',
       sql`extract(day from ${table.startMonth}) = 1`,
+    ),
+    check(
+      'recurring_end_month_range',
+      sql`extract(day from ${table.endMonth}) = 1 and ${table.endMonth} >= ${table.startMonth}`,
     ),
     check('recurring_version_positive', sql`${table.version} > 0`),
     foreignKey({

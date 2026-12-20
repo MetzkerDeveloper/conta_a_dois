@@ -36,7 +36,14 @@ export default async function RecurringPage({
             <details className="settlement-record" key={template.id}>
               <summary>
                 {template.description} · {formatMoney(template.amountCents)} ·{' '}
-                {template.active ? 'Ativa' : 'Pausada'}
+                {!template.active
+                  ? 'Pausada'
+                  : template.endMonth &&
+                      data.month > template.endMonth.slice(0, 7)
+                    ? 'Encerrada'
+                    : 'Ativa'}
+                {template.endMonth &&
+                  ` · Até ${template.endMonth.slice(5, 7)}/${template.endMonth.slice(0, 4)}`}
               </summary>
               <RecurringForm
                 month={data.month}

@@ -63,6 +63,7 @@ export async function saveRecurringAction(
       categoryId: form.get('categoryId'),
       dayOfMonth: Number(form.get('dayOfMonth')),
       startMonth: form.get('startMonth'),
+      endMonth: form.get('endMonth') || undefined,
       active: form.get('active') === 'on',
     });
   } catch (error) {
