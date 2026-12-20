@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 /** Confere os valores atuais para preservar inclusive campos ainda não enviados. */
 function hasUnsavedFields() {
-  if (document.querySelector('main dialog[open], main form[aria-busy="true"]')) return true;
+  if (document.querySelector('main dialog[open], main dialog[data-finance-editor], main form[aria-busy="true"]')) return true;
   if (document.activeElement?.closest('main form')) return true;
   for (const field of document.querySelectorAll<
     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
