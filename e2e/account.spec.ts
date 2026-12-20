@@ -1041,3 +1041,40 @@ test('cria, busca, edita, arquiva e reativa categorias', async ({ page, context 
   await expect(page.getByRole('button', { name: 'Editar Animais de casa' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('cadastra e edita recorrências com período, filtros e retorno às despesas', async ({ page, context }) => {
+  const ana = await signIn(context, 'Ana');
+  await createHousehold(db, ana, {
+    name: 'Recorrências de teste', displayName: 'Ana', splitMode: 'equal',
+    higherShareBps: 7000, transferDay: 25, consent: true,
+  });
+  await page.goto('/casal/despesas/recorrentes?mes=2026-12');
+  await page.getByRole('button', { name: 'Nova recorrência', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Descrição', { exact: true }).fill('Internet mensal');
+  await dialog.getByLabel('Valor mensal (R$)', { exact: true }).fill('99,90');
+  await dialog.getByLabel('Dia de vencimento').fill('10');
+  await dialog.getByLabel('Primeira competência').fill('2026-12');
+  await dialog.getByLabel('Duração').selectOption('limited');
+  await dialog.getByLabel('Última competência').fill('2027-02');
+  await dialog.getByRole('button', { name: 'Criar recorrência', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  const row = page.getByTestId('recurring-row');
+  await expect(row).toContainText('Internet mensal');
+  await expect(row).toContainText('99,90');
+  await expect(row).toContainText('Até 02/2027');
+  await page.getByRole('button', { name: 'Editar Internet mensal' }).click();
+  await expect(dialog.getByLabel('Primeira competência')).toHaveAttribute('readonly', '');
+  await dialog.getByRole('checkbox', { name: /Recorrência ativa/ }).uncheck();
+  await dialog.getByRole('button', { name: 'Salvar recorrência' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(row).toContainText('Pausada');
+  await page.getByLabel('Situação da recorrência').selectOption('active');
+  await expect(row).toHaveCount(0);
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(row).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('link', { name: 'Voltar para despesas' }).click();
+  await expect(page).toHaveURL(/\/casal\/despesas$/);
+});
