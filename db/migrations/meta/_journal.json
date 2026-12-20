@@ -71,6 +71,13 @@
       "when": 1797546461982,
       "tag": "0009_limit_legacy_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797777354850,
+      "tag": "0010_recurring_end_month",
+      "breakpoints": true
     }
   ]
 }

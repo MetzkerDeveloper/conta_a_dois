@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useLayoutEffect, useRef, useState } from 'react';
 import { Archive, Check, FolderOpen, Pencil, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,12 +41,12 @@ function CategoryDialog({ editor, onClose, onSaved }: {
     }
     return result;
   }, {});
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
   return (
-    <Dialog ref={ref} aria-labelledby="category-dialog-title" onClose={onClose}
+    <Dialog ref={ref} data-finance-editor aria-labelledby="category-dialog-title" onClose={onClose}
       onCancel={(event) => { if (pending) event.preventDefault(); }}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id="category-dialog-title">{title}</h2>

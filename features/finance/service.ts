@@ -1,4 +1,16 @@
-import { and, asc, count, desc, eq, ne, lte, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ne,
+  gte,
+  isNull,
+  lte,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Database } from '@/db';
 import {
@@ -897,6 +909,10 @@ async function generateRecurringInTransaction(
         eq(recurringExpenses.householdId, household.id),
         eq(recurringExpenses.active, true),
         lte(recurringExpenses.startMonth, date),
+        or(
+          isNull(recurringExpenses.endMonth),
+          gte(recurringExpenses.endMonth, date),
+        ),
       ),
     );
   const occurrences = await tx
@@ -977,6 +993,7 @@ export async function saveRecurring(
       amountCents: input.amount,
       categoryId: input.categoryId,
       dayOfMonth: input.dayOfMonth,
+      endMonth: input.endMonth ? `${input.endMonth}-01` : null,
       active: input.active,
     };
     let id: string;
